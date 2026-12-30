@@ -4,7 +4,7 @@
 **Development agent:** Codex, using the user's selected OpenAI 6.3 Astra model  
 **Initial physical test target:** Samsung device, Android 17 / One UI 9.0 (user-provided)  
 **Design:** Modern, minimalist wellness aesthetic; no medical claims  
-**Status:** M0 implemented and verified locally on an Android 17 emulator. Hosted CI pending. Awaiting review before M1.
+**Status:** M0 verified locally on an Android 17 emulator. See the [hosted CI run](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52797180556) for CI1.
 
 ## 1. Goal and boundaries
 
@@ -177,7 +177,7 @@ Use brief decision notes in architecture when choices have lasting impact; a sep
 
 | Milestone | Status | Evidence |
 |---|---|---|
-| M0 Foundation | Local checks and emulator PASS, hosted CI pending | [Results and cold-start regression](docs/TEST_RESULTS.md) |
+| M0 Foundation | Local checks and emulator PASS, see CI1 for hosted checks | [Results and cold-start regression](docs/TEST_RESULTS.md) |
 | M1 Recording lifecycle | Not started | — |
 | M2 Detection | Not started | — |
 | M3 Nightly review | Not started | — |

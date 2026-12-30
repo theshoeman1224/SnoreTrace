@@ -1,5 +1,7 @@
 # SnoreTrace
 
+[![Android](https://github.com/theshoeman1224/SnoreTrace/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/theshoeman1224/SnoreTrace/actions/workflows/android.yml)
+
 An offline Android snoring journal in early development. Intended for personal reflection only. It cannot diagnose sleep conditions.
 
 **M0 · 0.1.0 debug** opens Tonight, History, Trends and Settings. These tabs are placeholders. Selection survives activity recreation. There is no recording, detection, storage of journal entries, analytics, login or network service. The APK requests neither internet nor microphone permission. System backup is disabled.

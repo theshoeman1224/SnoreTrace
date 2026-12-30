@@ -11,12 +11,12 @@ Ubuntu 26.04.1 x86_64, OpenJDK 21.0.13.1, Gradle 9.3.1, AGP 9.1.1, SDK Platform 
 | E1 | PASS | Read-only Pixel_9_Pro AVD, Android 17 API 37 x86_64. `adb install -r app/build/outputs/apk/debug/app-debug.apk` succeeded. `adb shell am start -W -S -n org.snoretrace.app/.MainActivity` returned ok, COLD, 693 ms on final copy. Inspected Tonight screen during smoke testing. |
 | E2 | PASS | `ANDROID_SERIAL=emulator-5580 ./gradlew :app:connectedDebugAndroidTest` on same AVD. XML reports 2 tests, zero failures, errors or skips. |
 | E3 | PASS | Ubuntu Desktop, 2026-12-30. `bash -n run-emulator.sh` and `bash scripts/test-emulator.sh` passed. Initial background process exited with its command session. Switched to a transient systemd user unit. `./run-emulator.sh` launched the GUI on emulator-5580, which remained active. E2 passed again (2/2). Rerunning the launcher reused the window, reinstalled and returned Status ok. JVM, lint, build and privacy checks passed again. |
-| CI1 | NOT RUN remotely | Workflow configured for push and pull request. Equivalent build and privacy commands passed locally. No push authorized. |
+| CI1 | Pending at initial local verification | See the public checkout results below. |
 | Samsung | NOT RUN | No physical device connected. Optional for M0. Android 17 / One UI 9.0 remains user-reported. |
 
 Initial test compilation failed on the unavailable v2 Compose test package. Used the rule API shipped with Compose UI 1.10.5. Both emulator tests initially failed in Espresso with a missing InputManager.getInstance method. Explicit Espresso 3.7.0 resolved this. Lint's backup warning prompted legacy and Android 12+ exclusions. Gradle packaged libandroidx.graphics.path.so without stripping symbols in debug.
 
-M0 local build and emulator gate passed. Hosted CI remains unverified. No audio, model, persistence or overnight behavior tested or implemented.
+M0 local build and emulator gate passed. No audio, model, persistence or overnight behavior tested or implemented.
 
 ## E3 cold-start regression — 2026-12-30
 
@@ -30,4 +30,12 @@ M0 local build and emulator gate passed. Hosted CI remains unverified. No audio,
 | B1, U1, P1 | PASS | `./gradlew --offline --rerun-tasks :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest` executed 80 tasks. JVM 3/3, lint 0 errors and the same 4 version warnings. `bash scripts/check-privacy.sh` passed. |
 | E2 | PASS | `ANDROID_SERIAL=emulator-5580 ./gradlew --offline :app:connectedDebugAndroidTest` passed 2/2 with no skips. |
 
-Hosted CI and optional Samsung verification remain unrun. The RAM override affects only desktop launches of the named AVD.
+The RAM override affects only desktop launches of the named AVD.
+
+## Public checkout and acceptance checks — 2026-12-30
+
+- **B1, U1, P1 — PASS.** Built the staged sources with the B1 command, repeated with `--offline --rerun-tasks`, and ran `bash scripts/check-privacy.sh` after each build. Lint reported zero errors and four version notices. Verified the wrapper JAR and distribution pin against [Gradle's checksums](https://gradle.org/release-checksums/#9.3.1).
+- **Clean checkout — PASS.** Cloned [88c13ed](https://github.com/theshoeman1224/SnoreTrace/commit/88c13ed92b9a0323af74b415c5a75ac77af8f76b) over public HTTPS with Git credentials disabled. The B1 command with `--offline` executed 80 tasks using the installed SDK and cached dependencies. Both APKs built, JVM 3/3 passed, lint reported no issues and P1 passed.
+- **E1, E2, E3 — PASS.** On the running Android 17 API 37 Pixel_9_Pro emulator, `ANDROID_SERIAL=emulator-5580 ./gradlew --offline :app:connectedDebugAndroidTest` passed 2/2 with zero skips. `./run-emulator.sh` reused the AVD and reinstalled the app. Android reported a cold app launch in 752 ms. UI Automator confirmed the Tonight hint and the Trends heading and hint through portrait → landscape → portrait. `bash scripts/test-emulator.sh` passed. Fresh emulator boot evidence is from the two earlier trials above.
+- **F5 — PASS.** Reviewed setup, limitations, architecture, tests and Apache 2.0 licensing. No physical Samsung test was run or required for M0.
+- **CI1 — QUEUED at verification.** GitHub triggered the [Android workflow](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52797180556) for the first push to `main`. Check the linked run for the current result.
