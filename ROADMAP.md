@@ -4,7 +4,7 @@
 **Development agent:** Codex, using the user's selected OpenAI 6.3 Astra model  
 **Initial physical test target:** Samsung device, Android 17 / One UI 9.0 (user-provided)  
 **Design:** Modern, minimalist wellness aesthetic; no medical claims  
-**Status:** M0 verified locally on an Android 17 emulator. See the [hosted CI run](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52797180556) for CI1.
+**Status:** M0 accepted with a [temporary exception for CI1](docs/TEST_RESULTS.md#temporary-ci1-exception). Local checks and Android 17 emulator tests passed. M1 has not started.
 
 ## 1. Goal and boundaries
 
@@ -42,6 +42,8 @@ Deliverables:
 - Define a simple recording-session state model and test strategy for Android platform boundaries; configure deterministic local JVM tests and emulator/instrumented test support.
 
 **Tests / exit gate:** Clean checkout builds debug APK; JVM tests and lint pass; installation/smoke launch on an available emulator or device, clearly recorded. CI runs build, unit tests and lint; instrumented suite is configured for available hardware/emulator (or documented as pending). No network permission unless demonstrably required; no production network service. If SDK or device unavailable, mark the applicable gate blocked, not passed.
+
+**Temporary CI1 exception (2026-12-30).** Josh accepted the local M0 evidence while GitHub jobs waited for runners. Keep CI enabled and follow the [local verification plan](docs/TEST_PLAN.md#temporary-local-verification). This exception covers only the missing hosted run for M0. All later milestone gates remain in force.
 
 ### M1 — Reliable recording lifecycle and device feasibility
 
@@ -177,7 +179,7 @@ Use brief decision notes in architecture when choices have lasting impact; a sep
 
 | Milestone | Status | Evidence |
 |---|---|---|
-| M0 Foundation | Local checks and emulator PASS, see CI1 for hosted checks | [Results and cold-start regression](docs/TEST_RESULTS.md) |
+| M0 Foundation | Accepted with temporary CI1 exception | [Results and cold-start regression](docs/TEST_RESULTS.md) |
 | M1 Recording lifecycle | Not started | — |
 | M2 Detection | Not started | — |
 | M3 Nightly review | Not started | — |
