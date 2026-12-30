@@ -1,6 +1,6 @@
-# M0 test plan
+# SnoreTrace test plan
 
-Use the [Ubuntu setup and commands](../README.md) with synthetic state only.
+Use the [Ubuntu setup and commands](../README.md). Keep automated checks on disposable test targets. Never collect private audio or submit unredacted device logs.
 
 ## Temporary local verification
 
@@ -16,6 +16,46 @@ Adopted 2026-12-30 because GitHub Actions jobs were queued without a runner. Kee
 Only M0 CI1 has an approved exception for runner unavailability. Record a queued job as pending and an unavailable run as blocked. Investigate any build or test failure, including a failure reported after a merge. Local tests cannot establish hosted success. Samsung screen-off and overnight checks remain required starting at M1.
 
 **Reevaluation.** Review the next hosted run that receives a runner, or revisit at the next milestone review if jobs still cannot start. Compare the hosted build, JVM, lint and privacy results with local evidence. Link the run in the results, record the decision in the roadmap and retire this temporary policy once hosted execution is reliable again.
+
+## M1 checks
+
+Repeat B1, U1, E3 script tests and CI1 below. E1 now expects Tonight with a time limit and Start, without any launch prompt. Use these additional procedures in place of the M0-only assumptions.
+
+| Check | Procedure and expected result |
+|---|---|
+| U2 | Run `:app:testDebugUnitTest`. RecordingTest uses synthetic frame counts, clocks and failing writes. Check exact deadline, clock jumps, coverage, missing frames, early stops, stalls, loss of service or permission, initialization failure, release and checkpoint recovery. |
+| P1 | Run `bash scripts/check-privacy.sh`. Expect only the microphone, foreground service, notification, wake lock and app receiver permissions, a private microphone service and disabled backup with extraction rules. Review both exclusion lists, database fields, capture path and logs for audio or network I/O. |
+| E2 | Run the connected suite on a disposable emulator. It grants runtime permissions and uses AudioRecord. Expect working navigation, notification Stop, Activity recreation during capture, duplicate rejection, second start, in-app Stop, notification removal, database reopen and immutable recovered outcome. |
+| E4 | On a fresh emulator installation deny microphone and allow notifications. Expect settings guidance, no service. Retry and grant microphone. Select 1 min before a new run. Lock the screen for over a minute. Expect Stopped at time limit, advancing sample counts and released resources. Repeat D4 force-stop and permission loss. |
+
+Optional targeted adb checks with one test emulator selected follow. For each interruption start a separate attempt and wait at least 15 seconds. Relaunch with the README command after **each** interruption. Expect Interrupted with only checkpointed time and no restart. Regrant through Start when prompted.
+
+```bash
+adb shell am force-stop org.snoretrace.app
+# On a separate recording
+adb shell pm revoke org.snoretrace.app android.permission.RECORD_AUDIO
+# During recording and again after stopping, expect matches only while active
+adb shell dumpsys activity services org.snoretrace.app | grep ServiceRecord
+adb shell dumpsys power | grep 'PARTIAL_WAKE_LOCK.*SnoreTrace:Recording'
+```
+
+## Samsung checklist
+
+Use the [step-by-step Samsung guide and results sheet](SAMSUNG_M1_TEST.md) for setup, installation, individual interruptions and troubleshooting. The guide groups the short checks together before the overnight run.
+
+Use a phone where you have permission to test the microphone. Confirm the model, Android version and One UI version under Settings → About phone → Software information. With one authorized USB phone attached, run these commands from the repository root. The `-d` flag selects the USB device even if the emulator is open. Keep normal battery settings. Do not run the connected suite on this installation.
+
+```bash
+adb -d install -r app/build/outputs/apk/debug/app-debug.apk
+adb -d shell am start -W -n org.snoretrace.app/.MainActivity
+```
+
+1. **D1 · Screen off.** In airplane mode try denying access, then allow microphone and notifications. Choose 30 min. Start once, check the microphone indicator and notification, rotate and confirm one timer. Lock for 15–25 minutes while charging. Stop from the notification. Expect Stopped manually, increasing coverage, no remaining mic indicator or recording notification, and another start works.
+2. **D2 · Overnight.** Choose 8 hr or longer, plug in, start and lock for at least eight hours. Allow automatic stop. Expect Stopped at time limit, elapsed close to the selected duration and coverage accounting for the run. Investigate any unexpected gap, interruption or continuing microphone use.
+3. **D3 · Unplugged.** Disconnect charging and USB. Choose 15 min, start, lock for 5–10 minutes and stop on Tonight. Check the same release and coverage conditions as D1.
+4. **D4 · Interruptions.** Use separate runs of at least 20 seconds each. Force stop from Android app settings, revoke microphone permission during capture, and restart the phone during capture. Before relaunch confirm no recording resumes. Reopen and check Interrupted with confirmed progress only. Also test disabling mic access with the system toggle if available. Expect a visible failure or interruption and no continued recording. Restore permissions and confirm a new run requires Start.
+
+Record each result **before the next attempt**. Only the latest is visible. Return model and OS versions once, then a line per run with test ID, app version, power source, selected limit, observed duration, displayed elapsed/coverage/gap, stop reason, release checks, start/end battery %, noticeable heat or thermal warnings, storage change and interruptions. Note any unavailable observations. No audio, personal details or raw logs are needed.
 
 ## M0 checks
 

@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
@@ -18,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,7 +36,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-            MaterialTheme(colorScheme = colors) { Journal() }
+            MaterialTheme(colorScheme = colors) { Journal(application as SnoreTrace) }
         }
     }
 }
@@ -46,12 +49,19 @@ private enum class Section(val label: Int, val hint: Int) {
 }
 
 @Composable
-private fun Journal() {
+private fun Journal(app: SnoreTrace) {
+    val status by app.status.collectAsState()
     var current by rememberSaveable { mutableStateOf(Section.Tonight) }
     Scaffold { insets ->
         Column(Modifier.fillMaxSize().padding(insets)) {
             Text(
-                stringResource(R.string.app_name),
+                stringResource(
+                    when {
+                        status.stopping -> R.string.stopping
+                        status.active && current != Section.Tonight -> R.string.notice_title
+                        else -> R.string.app_name
+                    }
+                ),
                 modifier = Modifier.padding(20.dp),
                 style = MaterialTheme.typography.headlineMedium,
             )
@@ -64,7 +74,9 @@ private fun Journal() {
                     )
                 }
             }
-            Column(Modifier.padding(24.dp)) {
+            if (current == Section.Tonight) {
+                Tonight(app, status)
+            } else Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
                 Image(painterResource(R.drawable.ic_moon), null, Modifier.size(64.dp))
                 Text(
                     stringResource(current.label),

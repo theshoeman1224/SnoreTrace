@@ -1,6 +1,6 @@
 # Architecture
 
-One application module, namespace and application ID `org.snoretrace.app`. MainActivity hosts a Material 3 scaffold. Four peer tabs share one saveable selection. No navigation stack, database, service, network client or model is needed. The pure Kotlin session transition policy is tested separately and has no side effects.
+One application module, namespace and application ID `org.snoretrace.app`. MainActivity hosts a Material 3 scaffold. Four peer tabs share one saveable selection. Tonight observes recording status. No network client or model.
 
 ## Build decisions
 
@@ -10,6 +10,18 @@ One application module, namespace and application ID `org.snoretrace.app`. MainA
 - Use Apache 2.0 for original project code. Preserve upstream licenses for the wrapper and libraries. Review notices before distribution. No model artifact selected or distributed.
 - Disable backup and supply [extraction rules](https://developer.android.com/identity/data/autobackup) for Android 12+ cloud and device transfers. Recheck on hardware before storing sensitive data.
 
-## Future boundaries
+## M1 recording path
 
-M1 should put microphone ownership in a user-started foreground service. UI observes state. Keep elapsed time, capture and checkpoint access replaceable for deterministic failure tests. Test permission, notification and process behavior on Android. M2 can consume bounded transient samples behind a classifier boundary. Introduce these dependencies only at their respective gates.
+```text
+Tonight → permission result → SnoreTrace.start → RecordingService
+       ← StateFlow          ← single worker   ← foreground notification
+                                  ├─ AudioRecord → frame count → discard PCM
+                                  └─ session checkpoint → private SQLite
+```
+
+- The [application](../app/src/main/java/org/snoretrace/app/SnoreTrace.kt) serializes commands on the main thread. One process-local pending ID authorizes one start. Neither intents nor restored UI state can recreate that authorization. On recreation while granting permissions, the user may need to tap Start again. A fresh process first recovers the latest checkpoint.
+- Start a private [microphone foreground service](https://developer.android.com/develop/background-work/services/fgs/service-types#microphone) from the visible app. Use the manifest type, immediate notification behavior on API 31+, immutable intents and a session-specific Stop action. Require [notification permission](https://developer.android.com/develop/ui/views/notifications/notification-permission) on API 33+ as an app privacy choice. Check notification settings and presence during capture, allowing three seconds for posting. Return `START_NOT_STICKY`. No boot receiver or scheduled start.
+- The service starts one blocking worker on Dispatchers.IO. [Coroutines Android 1.9.0](https://github.com/Kotlin/kotlinx.coroutines/releases/tag/1.9.0) pins the version already resolved by Compose. An atomic stop request lets the worker close the microphone, save the outcome and remove foreground state even if the Activity is gone. Service destruction signals interruption. Process death relies on the next-launch recovery path.
+- [Recording](../app/src/main/java/org/snoretrace/app/domain/Recording.kt) uses injected clocks, microphone, wait and store. Android supplies elapsedRealtime including suspend time. Poll nonblocking [AudioRecord](https://developer.android.com/reference/android/media/AudioRecord) with up to 80 ms idle waits. Request mono signed 16-bit PCM at 16 kHz, with the larger of the platform minimum and two seconds of native buffer. Reuse one 3,200-sample array. No stream, file or queue of prior audio. Negative reads, five seconds without data, mute or reported [client silencing](https://developer.android.com/media/platform/sharing-audio-input) stop capture. Client silencing is checked on API 29+. Health and progress checks run about once per second.
+- A [partial wake lock](https://developer.android.com/develop/background-work/background-tasks/awake/wakelock/best-practices) keeps the read loop and deadline running with the display off. Release in cleanup with a fallback timeout of the selected duration plus 30 seconds. No power exemption request. Battery cost and OEM behavior need Samsung measurements.
+- One small [SQLiteOpenHelper](https://developer.android.com/reference/android/database/sqlite/SQLiteOpenHelper) table provides atomic checkpoint writes with no build plugins. Keep the [schema](DATA_MODEL.md) behind SessionStore. Plan a tested migration when Room and the wider journal schema are introduced. Synchronous writes can delay reads or stopping during storage stalls. The native buffer absorbs short delays. Coverage estimates show the net sample shortfall. The location and cause of gaps remain unknown.
