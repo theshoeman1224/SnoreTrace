@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — M1 (0.2.0 debug)
+
+- Added immediate microphone recording from Tonight, configurable automatic stop and a recording notification with a stop action.
+- Show elapsed time, estimated sample coverage, gaps and the latest stop or interruption reason. After a restart, recover saved progress without reopening the microphone.
+- Added permission and storage error guidance. Audio remains in memory only. Detection and playback are unavailable. Samsung overnight reliability is unverified.
+
 ## Unreleased — M0
 
 - Temporarily accepted local M0 verification while GitHub Actions jobs waited for runners. Hosted checks remain enabled. See the [review plan](docs/TEST_PLAN.md#temporary-local-verification).

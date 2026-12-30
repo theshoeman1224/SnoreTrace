@@ -13,8 +13,8 @@ import org.junit.Test
 class JournalTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    @Test fun opensTonightAndNavigatesBetweenPlaceholders() {
-        compose.onNodeWithText("Recording is unavailable in this build.").assertIsDisplayed()
+    @Test fun opensTonightAndNavigatesBetweenSections() {
+        compose.onNodeWithText(compose.activity.getString(R.string.tonight_hint)).assertIsDisplayed()
         for ((tab, hint) in listOf(
             "History" to R.string.history_hint,
             "Trends" to R.string.trends_hint,

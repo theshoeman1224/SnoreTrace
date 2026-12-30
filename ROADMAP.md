@@ -4,7 +4,7 @@
 **Development agent:** Codex, using the user's selected OpenAI 6.3 Astra model  
 **Initial physical test target:** Samsung device, Android 17 / One UI 9.0 (user-provided)  
 **Design:** Modern, minimalist wellness aesthetic; no medical claims  
-**Status:** M0 accepted with a [temporary exception for CI1](docs/TEST_RESULTS.md#temporary-ci1-exception). Local checks and Android 17 emulator tests passed. M1 has not started.
+**Status:** M0 accepted with a [temporary exception for CI1](docs/TEST_RESULTS.md#temporary-ci1-exception). M1 implemented and verified locally and in CI. Its [exit gate](docs/TEST_RESULTS.md#m1-verification) remains open pending Samsung evidence. M2 has not started.
 
 ## 1. Goal and boundaries
 
@@ -46,6 +46,8 @@ Deliverables:
 **Temporary CI1 exception (2026-12-30).** Josh accepted the local M0 evidence while GitHub jobs waited for runners. Keep CI enabled and follow the [local verification plan](docs/TEST_PLAN.md#temporary-local-verification). This exception covers only the missing hosted run for M0. All later milestone gates remain in force.
 
 ### M1 — Reliable recording lifecycle and device feasibility
+
+**In progress (2026-12-30).** Local JVM and API 37 emulator checks cover the recording path. Complete the [Samsung checklist](docs/TEST_PLAN.md#samsung-checklist) before acceptance. Hosted build, JVM, lint and privacy checks passed after fixing the SDK path. Retire the temporary runner policy. No M1 exception has been granted.
 
 **Goal:** Capture microphone data for an overnight session without depending on a visible Activity.
 
@@ -180,7 +182,7 @@ Use brief decision notes in architecture when choices have lasting impact; a sep
 | Milestone | Status | Evidence |
 |---|---|---|
 | M0 Foundation | Accepted with temporary CI1 exception | [Results and cold-start regression](docs/TEST_RESULTS.md) |
-| M1 Recording lifecycle | Not started | — |
+| M1 Recording lifecycle | Implemented, acceptance blocked | [Local results and open device tests](docs/TEST_RESULTS.md#m1-verification) |
 | M2 Detection | Not started | — |
 | M3 Nightly review | Not started | — |
 | M4 History/lifestyle | Not started | — |

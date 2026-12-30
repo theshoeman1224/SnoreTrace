@@ -4,7 +4,16 @@
 
 An offline Android snoring journal in early development. Intended for personal reflection only. It cannot diagnose sleep conditions.
 
-**M0 · 0.1.0 debug** opens Tonight, History, Trends and Settings. These tabs are placeholders. Selection survives activity recreation. There is no recording, detection, storage of journal entries, analytics, login or network service. The APK requests neither internet nor microphone permission. System backup is disabled.
+**M1 · 0.2.0 debug** tests microphone recording and recovery. Samsung screen-off and overnight verification is [still required](docs/TEST_PLAN.md#samsung-checklist). There is no snoring detection, audio playback or sleep measurement. History, Trends and Settings remain placeholders.
+
+## Try a recording
+
+1. On Tonight choose **Stop after** (1, 15 or 30 minutes, or 1, 4, 8, 10 or 12 hours). The first default is 12 hours. A minute is enough to try automatic stop.
+2. Tap **Start recording** and allow microphone and notifications. The app requires visible recording controls. If blocked, enable both permissions and the Recording controls channel in app settings, then tap Start again.
+3. Leave the app or lock the screen. Use **Stop recording** on Tonight or in the notification, or wait for the selected limit. Dismissing or blocking the notification can interrupt capture.
+4. Check the latest attempt’s outcome, elapsed recording time, sample coverage and estimated gap. After process loss or reboot, reopen the app to see saved progress. Recording never restarts automatically.
+
+Samples are counted in memory and discarded. Only timing, identifiers, sample counts and status are stored privately. The app checkpoints about every ten seconds. A crash can lose unsaved progress. Coverage counts delivered samples and cannot confirm audible sound. There is no automatic cleanup in this build. Clearing app storage or uninstalling removes these records. System backup is disabled. No login, network permission, telemetry or audio files.
 
 ## Run on Ubuntu Desktop
 
@@ -32,15 +41,15 @@ bash scripts/check-privacy.sh
 
 Use the wrapper. First-time dependency downloads require connectivity. Once cached, append `--offline` to the Gradle command. App operation is offline.
 
-## Temporary local verification
+## Verification
 
-GitHub Actions jobs have been waiting for runners. While that continues, use the build, JVM, lint and privacy checks above for each code change. Run the connected tests below for UI or Android platform changes. Keep Actions enabled and report its result separately.
-
-The [test plan](docs/TEST_PLAN.md#temporary-local-verification) covers clean milestone builds, emulator checks and when to revisit this policy. The [M0 results](docs/TEST_RESULTS.md#temporary-ci1-exception) record the approved exception for hosted CI.
+GitHub Actions runs the build, JVM tests, lint and packaged privacy check on pushes and pull requests. Run the connected tests below for UI or Android platform changes. The [test plan](docs/TEST_PLAN.md#temporary-local-verification) covers clean milestone builds and emulator checks. [M1 results](docs/TEST_RESULTS.md#m1-verification) include the hosted checks and outstanding Samsung tests.
 
 ## Install and test
 
-Start one Android emulator (tested on API 37), or connect one authorized USB debugging device. API 26 is the configured minimum. Only API 37 has been exercised.
+For the physical phone, follow the [Samsung M1 test guide](docs/SAMSUNG_M1_TEST.md) from USB setup through overnight recording and reporting. It includes a results sheet.
+
+Use a disposable emulator for the connected suite. It grants permissions, starts the microphone briefly and can uninstall the debug app. The desktop launcher disables host audio. Only API 37 has been exercised. API 26 is the configured minimum.
 
 ```bash
 adb devices
@@ -49,6 +58,6 @@ adb shell am start -W -n org.snoretrace.app/.MainActivity
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-Use a test device. Connected tests can uninstall the debug app. Reinstall after testing if needed. Expect Tonight with a recording-unavailable message, no permission prompts and no sample results.
+Reinstall after connected tests if needed. For the Samsung checks use only the install and launch commands with the intended device selected. Expect Tonight without permission prompts until Start. Follow the [device checklist](docs/TEST_PLAN.md#samsung-checklist).
 
 See the [roadmap](ROADMAP.md), [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [test plan](docs/TEST_PLAN.md), [results](docs/TEST_RESULTS.md) and [changelog](CHANGELOG.md). Project code uses [Apache 2.0](LICENSE).

@@ -1,3 +1,48 @@
+# M1 verification
+
+**2026-12-30 · 0.2.0 debug (2) · Acceptance BLOCKED.** Local build and emulator checks passed. Only the audio-disabled Pixel_9_Pro API 37 AVD was attached. No Samsung results. The [manual checklist](TEST_PLAN.md#samsung-checklist) remains required before M2.
+
+Ubuntu x86_64, OpenJDK 21.0.13.1, Gradle 9.3.1, AGP 9.1.1, Platform 37.0 and Build Tools 36.0.0. Used a fresh local clone of `0e7dd07` overlaid with tracked and nonignored new sources from `git ls-files -co --exclude-standard`. Shared the installed SDK and Gradle caches. Also ran the offline build and connected checks from the working directory.
+
+```bash
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+bash scripts/check-privacy.sh
+./gradlew --offline --rerun-tasks :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+bash scripts/check-privacy.sh
+ANDROID_SERIAL=emulator-5580 ./gradlew --offline :app:connectedDebugAndroidTest
+bash scripts/test-emulator.sh
+```
+
+| Check | Status | Evidence |
+|---|---|---|
+| B1 | PASS | Both clean builds executed 80 tasks, both APKs assembled. Lint 0 errors, 5 available-update notices for Gradle, AGP, Compose BOM, Kotlin compiler plugin and coroutines. Kept the tested versions. |
+| U1, U2 | PASS | JUnit XML reports 3 state and 12 recording tests, zero skips or failures. Includes a backwards wall clock, elapsed jump, early and automatic stops, input failures, release, failed writes and recovery. |
+| P1 | PASS | Packaged permission allowlist, private microphone service, backup disabled, extraction rules referenced. Reviewed exclusion XML, metadata-only schema and production sources. No audio persistence or logging, internet permission or export path. |
+| E1, E2 | PASS | Installed with `adb -s emulator-5580 install -r app/build/outputs/apk/debug/app-debug.apk` and launched with `adb -s emulator-5580 shell am start -W -n org.snoretrace.app/.MainActivity`. Cold launch returned ok. Connected XML reports 2 JournalTest and 2 RecordingTest cases, zero skips or failures. Includes grant, both Stop controls, duplicate start, stale stop, Activity recreation, SQLite reopen and recovery. |
+| E3 | PASS (script) | Launcher regression script passed. No launcher changes. Fresh emulator boot trials were not repeated. |
+| E4 | PASS (emulator) | See [procedure](TEST_PLAN.md#m1-checks) and observations below. Virtual frames cannot verify audible sound or overnight reliability. |
+| D1–D4 | BLOCKED / NOT RUN | Samsung unavailable. Android 17 and One UI 9.0 are user-reported. Screen-off 15–30 minutes, charging ≥8 hours, unplugged, reboot, interruption, real coverage, power, heat and resource checks remain open. |
+| CI1 | PASS after SDK path fix | Both the [push](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52835124231) and [PR](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52835128535) for `7837078` passed JVM tests, lint, both APK builds and the packaged privacy check. |
+
+### Merge verification · 2026-12-30
+
+The [M0 merge](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52804012549) and [first M1 push](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52835020418) received runners but failed before Gradle. The shell could not find `sdkmanager` (exit 127). The workflow now uses `$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager`. After correcting YAML quoting, both hosted runs above matched local results. The temporary runner policy ended. The M0 exception remains historical.
+
+Repeated the offline command above with `--rerun-tasks` from a clean `git archive` of `7837078`. All 80 tasks executed, 15/15 JVM tests passed, lint reported no issues and both APKs built. Privacy and launcher scripts passed. On a fresh read-only, audio-disabled API 37 Pixel_9_Pro AVD, installation succeeded, cold launch returned ok in 3,205 ms and the process remained present after ten seconds. The connected command passed 4/4 with no skips.
+
+### Emulator observations
+
+- Denying microphone while allowing notifications showed permission guidance. Granting on retry started recording. Inspected Tonight via UI Automator.
+- Selected one minute, sent Android sleep key event 223, waited 63 seconds, then woke with 224 and dismissed the emulator keyguard. Stopped at time limit, elapsed 00:01:00, delivered 59.888 s, estimated gap 0.129 s. Service and active partial wake lock present during recording and absent afterward.
+- Separate force-stop and microphone revocation trials each recovered Interrupted at 00:00:10. Coverage/gap were 9.920/0.123 s and 9.936/0.117 s respectively. No service, wake lock or automatic restart on relaunch. Revoking notification permission before the first periodic checkpoint recovered the startup checkpoint with zero frames.
+- Enabling microphone privacy during recording with `adb shell cmd sensor_privacy enable 0 microphone` caused a visible microphone failure and released the service and wake lock. Restored the emulator setting with `disable 0 microphone`.
+
+### Issues found and remaining limits
+
+The first periodic checkpoint reused a timestamp up to one poll old (9,920 ms in the deterministic case). Snapshotting both counts and time at the write fixed the regression. A test double also incorrectly required buffer identity across separate attempts. It now checks reuse within one attempt. The initial manifest check rejected a zero-padded service type. It now accepts the packaged representation and checks service visibility. Subsecond coverage and gaps are visible after a one-minute trial exposed loss of detail with whole seconds.
+
+Device storage exhaustion was simulated through failing writes. No actual full disk, OEM transfer, older API, physical microphone or battery test was run. Progress since the last successful write may be lost. A stalled storage operation can delay polling. No classification or audio clip functionality is present.
+
 # M0 verification — 2026-12-30
 
 Ubuntu 26.04.1 x86_64, OpenJDK 21.0.13.1, Gradle 9.3.1, AGP 9.1.1, SDK Platform 37.0 revision 2 and Build Tools 36.0.0. SnoreTrace 0.1.0 debug (1). See [expected outcomes](TEST_PLAN.md).
@@ -49,4 +94,4 @@ Additional local checks on `8715106` using the toolchain above passed.
 - **B1, U1, P1.** The B1 command from a clean source archive with an empty Gradle user home executed 80 tasks in 91 seconds. Both APKs built, JVM tests passed 3/3 and lint reported zero errors and four update warnings. The offline repeat with `--rerun-tasks` passed. The privacy script passed after both builds.
 - **E1, E2, E3.** On the running API 37 emulator, the offline E2 command above passed 2/2 with no skips. Reinstall succeeded and a cold app launch returned `Status: ok` in 967 ms. `bash scripts/test-emulator.sh` passed. The two fresh emulator boots are documented above.
 
-Follow the [reevaluation procedure](TEST_PLAN.md#temporary-local-verification) when GitHub assigns a runner or at the next milestone review.
+See the [M1 reevaluation](#m1-verification) for the subsequent hosted failure and fix.

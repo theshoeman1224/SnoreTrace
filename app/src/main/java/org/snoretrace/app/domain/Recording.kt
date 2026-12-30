@@ -1,0 +1,151 @@
+package org.snoretrace.app.domain
+
+import java.time.ZoneId
+import java.util.UUID
+
+const val SAMPLE_RATE_HZ = 16_000
+const val DEFAULT_MINUTES = 12 * 60
+val durationMinutes = listOf(1, 15, 30, 60, 240, 480, 600, DEFAULT_MINUTES)
+
+enum class EndReason(val outcome: SessionState) {
+    Manual(SessionState.Stopped),
+    Limit(SessionState.Stopped),
+    ServiceLost(SessionState.Interrupted),
+    ProcessLost(SessionState.Interrupted),
+    Permission(SessionState.Interrupted),
+    Notification(SessionState.Interrupted),
+    Microphone(SessionState.Failed),
+}
+
+data class Session(
+    val limitMinutes: Int,
+    val id: String = UUID.randomUUID().toString(),
+    val startEpochMs: Long = System.currentTimeMillis(),
+    val lastEpochMs: Long = startEpochMs,
+    val zone: String = ZoneId.systemDefault().id,
+    val elapsedMs: Long = 0,
+    val frames: Long = 0,
+    val state: SessionState = SessionState.Starting,
+    val reason: EndReason? = null,
+) {
+    init { require(limitMinutes in durationMinutes) }
+
+    val limitMs get() = limitMinutes * 60_000L
+    val coveredMs get() = minOf(elapsedMs, frames * 1000 / SAMPLE_RATE_HZ)
+    val gapMs get() = elapsedMs - coveredMs
+    val active get() = state == SessionState.Starting || state == SessionState.Recording
+
+    fun recording(): Session {
+        check(state.canTransitionTo(SessionState.Recording))
+        return copy(state = SessionState.Recording)
+    }
+
+    fun end(reason: EndReason): Session {
+        check(state.canTransitionTo(reason.outcome))
+        return copy(state = reason.outcome, reason = reason)
+    }
+}
+
+interface SessionStore {
+    fun latest(): Session?
+    fun save(session: Session)
+}
+
+fun SessionStore.recover(): Session? {
+    val last = latest() ?: return null
+    return if (last.active) last.end(EndReason.ProcessLost).also(::save) else last
+}
+
+interface Microphone : AutoCloseable {
+    fun start()
+    fun problem(): EndReason?
+    /** Nonblocking mono PCM read. Zero means try again, negative means failure. */
+    fun read(samples: ShortArray): Int
+}
+
+data class CaptureResult(val session: Session?, val storageFailed: Boolean = false)
+
+/** Single writer. A failed write leaves the prior checkpoint as our only durable evidence. */
+class Recording(
+    private val store: SessionStore,
+    private val microphone: () -> Microphone,
+    private val elapsedRealtime: () -> Long,
+    private val pause: (Long) -> Unit = Thread::sleep,
+    private val wallTime: () -> Long = System::currentTimeMillis,
+) {
+    fun run(
+        initial: Session,
+        requestedEnd: () -> EndReason?,
+        publish: (Session) -> Unit,
+    ): CaptureResult {
+        val origin = elapsedRealtime()
+        var current = initial
+        var frames = 0L
+        var confirmed: Session? = null
+        var storageFailed = false
+
+        fun checkpoint(): Boolean {
+            try {
+                store.save(current)
+                confirmed = current
+                return true
+            } catch (_: Exception) {
+                storageFailed = true
+                return false
+            }
+        }
+
+        fun elapsed() = (elapsedRealtime() - origin).coerceAtLeast(0)
+        fun snapshot(now: Long) = current.copy(elapsedMs = now, frames = frames, lastEpochMs = wallTime())
+        fun stopReason() = requestedEnd() ?: if (elapsed() >= initial.limitMs) EndReason.Limit else null
+
+        fun capture(input: Microphone): EndReason? {
+            stopReason()?.let { return it }
+            input.start()
+            current = snapshot(elapsed()).recording()
+            if (!checkpoint()) return null
+            val samples = ShortArray(SAMPLE_RATE_HZ / 5)
+            var lastData = current.elapsedMs
+            var nextUpdate = 0L
+            var nextSave = 10_000L
+            while (true) {
+                stopReason()?.let { return it }
+                val now = elapsed()
+                if (now >= nextUpdate) {
+                    input.problem()?.let { return it }
+                    current = snapshot(now)
+                    publish(current)
+                    nextUpdate = now + 1000
+                }
+                if (now >= nextSave) {
+                    current = snapshot(now)
+                    if (!checkpoint()) return null
+                    nextSave = now + 10_000
+                }
+                val count = input.read(samples)
+                if (count !in 0..samples.size) return EndReason.Microphone
+                if (count == 0) {
+                    if (now - lastData >= 5000) return EndReason.Microphone
+                    pause(minOf(80, initial.limitMs - now).coerceAtLeast(1))
+                } else {
+                    frames += count
+                    lastData = now
+                }
+            }
+        }
+
+        if (!checkpoint()) return CaptureResult(null, storageFailed = true)
+        val reason = try {
+            stopReason() ?: microphone().use(::capture)
+        } catch (_: SecurityException) {
+            EndReason.Permission
+        } catch (_: Exception) {
+            EndReason.Microphone
+        }
+        if (!storageFailed && reason != null) {
+            current = snapshot(elapsed()).end(reason)
+            checkpoint()
+        }
+        return CaptureResult(confirmed, storageFailed)
+    }
+}
