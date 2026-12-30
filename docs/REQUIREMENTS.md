@@ -10,4 +10,6 @@
 | F4 | No networking, telemetry, recording or journal persistence. Disable backup and exclude app data from transfer. | P1, E1, review |
 | F5 | Document setup, installation, limitations, architecture, tests, results and licensing. | Review |
 
+**F1 verification (2026-12-30).** The [temporary CI1 exception](TEST_RESULTS.md#temporary-ci1-exception) allows M0 acceptance on local evidence while GitHub runners are unavailable. The hosted build and test requirements remain in F1 for reevaluation.
+
 Recording reliability begins at M1. Detection, review, trends and data management remain future work. The Samsung target is user-reported until verified on hardware.

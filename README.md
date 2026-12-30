@@ -32,6 +32,12 @@ bash scripts/check-privacy.sh
 
 Use the wrapper. First-time dependency downloads require connectivity. Once cached, append `--offline` to the Gradle command. App operation is offline.
 
+## Temporary local verification
+
+GitHub Actions jobs have been waiting for runners. While that continues, use the build, JVM, lint and privacy checks above for each code change. Run the connected tests below for UI or Android platform changes. Keep Actions enabled and report its result separately.
+
+The [test plan](docs/TEST_PLAN.md#temporary-local-verification) covers clean milestone builds, emulator checks and when to revisit this policy. The [M0 results](docs/TEST_RESULTS.md#temporary-ci1-exception) record the approved exception for hosted CI.
+
 ## Install and test
 
 Start one Android emulator (tested on API 37), or connect one authorized USB debugging device. API 26 is the configured minimum. Only API 37 has been exercised.

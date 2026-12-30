@@ -32,6 +32,8 @@ Build an original, private, offline Android snoring journal. This is a personal 
 
 ## Testing and verification
 
+- While GitHub runners are unavailable, follow the [temporary local verification plan](docs/TEST_PLAN.md#temporary-local-verification). Record local evidence and hosted status separately. Josh approved the runner availability exception for M0 CI1 only. Revisit it when hosted execution resumes or at the next milestone review. Investigate actual failures and retain all physical-device gates.
+
 - Automatically select and write tests for each significant feature and fix. Test normal operation, edge cases, failures and persistence. Use deterministic pure JVM unit tests for domain logic, Room tests for migrations/data consistency, Android instrumentation/Compose tests for platform and UI behaviors, and small real-model fixtures for detection.
 - Run relevant tests, lint and debug build before reporting completion. Typical wrapper tasks: :app:testDebugUnitTest, :app:lintDebug, :app:assembleDebug; verify actual task names. Use :app:connectedDebugAndroidTest when an appropriate device/emulator is available. CI should reproduce these checks as feasible.
 - Report actual executed commands, outcomes and unrun tests. A fake classifier or emulator cannot prove real overnight microphone/machine-learning operation. Physical target is a Samsung device running Android 17 / One UI 9.0 as reported by Josh; verify it when available. Provide precise manual test steps if no device access, mark that gate BLOCKED/NOT RUN, and do not claim it passed.

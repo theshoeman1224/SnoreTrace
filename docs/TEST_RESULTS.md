@@ -38,4 +38,15 @@ The RAM override affects only desktop launches of the named AVD.
 - **Clean checkout — PASS.** Cloned [88c13ed](https://github.com/theshoeman1224/SnoreTrace/commit/88c13ed92b9a0323af74b415c5a75ac77af8f76b) over public HTTPS with Git credentials disabled. The B1 command with `--offline` executed 80 tasks using the installed SDK and cached dependencies. Both APKs built, JVM 3/3 passed, lint reported no issues and P1 passed.
 - **E1, E2, E3 — PASS.** On the running Android 17 API 37 Pixel_9_Pro emulator, `ANDROID_SERIAL=emulator-5580 ./gradlew --offline :app:connectedDebugAndroidTest` passed 2/2 with zero skips. `./run-emulator.sh` reused the AVD and reinstalled the app. Android reported a cold app launch in 752 ms. UI Automator confirmed the Tonight hint and the Trends heading and hint through portrait → landscape → portrait. `bash scripts/test-emulator.sh` passed. Fresh emulator boot evidence is from the two earlier trials above.
 - **F5 — PASS.** Reviewed setup, limitations, architecture, tests and Apache 2.0 licensing. No physical Samsung test was run or required for M0.
-- **CI1 — QUEUED at verification.** GitHub triggered the [Android workflow](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52797180556) for the first push to `main`. Check the linked run for the current result.
+- **CI1 — PENDING at verification.** See the exception below.
+
+## Temporary CI1 exception
+
+On 2026-12-30 Josh accepted M0 on local evidence while GitHub runners were unavailable. At 17:33 UTC the [initial push](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52797180556) and [documentation push](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52798637935) were both queued with no steps executed. The cause was unconfirmed. Hosted CI1 remains unverified.
+
+Additional local checks on `8715106` using the toolchain above passed.
+
+- **B1, U1, P1.** The B1 command from a clean source archive with an empty Gradle user home executed 80 tasks in 91 seconds. Both APKs built, JVM tests passed 3/3 and lint reported zero errors and four update warnings. The offline repeat with `--rerun-tasks` passed. The privacy script passed after both builds.
+- **E1, E2, E3.** On the running API 37 emulator, the offline E2 command above passed 2/2 with no skips. Reinstall succeeded and a cold app launch returned `Status: ok` in 967 ms. `bash scripts/test-emulator.sh` passed. The two fresh emulator boots are documented above.
+
+Follow the [reevaluation procedure](TEST_PLAN.md#temporary-local-verification) when GitHub assigns a runner or at the next milestone review.
