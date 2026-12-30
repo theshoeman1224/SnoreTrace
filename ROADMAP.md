@@ -4,7 +4,7 @@
 **Development agent:** Codex, using the user's selected OpenAI 6.3 Astra model  
 **Initial physical test target:** Samsung device, Android 17 / One UI 9.0 (user-provided)  
 **Design:** Modern, minimalist wellness aesthetic; no medical claims  
-**Status:** M0 accepted with a [temporary exception for CI1](docs/TEST_RESULTS.md#temporary-ci1-exception). M1 implemented locally. Its [exit gate](docs/TEST_RESULTS.md#m1-verification) remains open pending Samsung evidence. M2 has not started.
+**Status:** M0 accepted with a [temporary exception for CI1](docs/TEST_RESULTS.md#temporary-ci1-exception). M1 implemented and verified locally and in CI. Its [exit gate](docs/TEST_RESULTS.md#m1-verification) remains open pending Samsung evidence. M2 has not started.
 
 ## 1. Goal and boundaries
 
@@ -47,7 +47,7 @@ Deliverables:
 
 ### M1 — Reliable recording lifecycle and device feasibility
 
-**In progress (2026-12-30).** Local JVM and API 37 emulator checks cover the recording path. Complete the [Samsung checklist](docs/TEST_PLAN.md#samsung-checklist) before acceptance. Hosted jobs remain queued at review. Retain local verification and the M0-only CI1 exception. No M1 exception has been granted.
+**In progress (2026-12-30).** Local JVM and API 37 emulator checks cover the recording path. Complete the [Samsung checklist](docs/TEST_PLAN.md#samsung-checklist) before acceptance. Hosted build, JVM, lint and privacy checks passed after fixing the SDK path. Retire the temporary runner policy. No M1 exception has been granted.
 
 **Goal:** Capture microphone data for an overnight session without depending on a visible Activity.
 

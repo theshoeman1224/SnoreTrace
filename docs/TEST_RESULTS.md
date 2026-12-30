@@ -22,7 +22,13 @@ bash scripts/test-emulator.sh
 | E3 | PASS (script) | Launcher regression script passed. No launcher changes. Fresh emulator boot trials were not repeated. |
 | E4 | PASS (emulator) | See [procedure](TEST_PLAN.md#m1-checks) and observations below. Virtual frames cannot verify audible sound or overnight reliability. |
 | D1–D4 | BLOCKED / NOT RUN | Samsung unavailable. Android 17 and One UI 9.0 are user-reported. Screen-off 15–30 minutes, charging ≥8 hours, unplugged, reboot, interruption, real coverage, power, heat and resource checks remain open. |
-| CI1 | NOT RUN for M1 | Changes are local. At 17:52 UTC the [main merge](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52804012549) and both earlier runs linked below were still queued. Retain local verification and review when a runner executes. The [M0 exception](#temporary-ci1-exception) does not cover M1. |
+| CI1 | PASS after SDK path fix | Both the [push](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52835124231) and [PR](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52835128535) for `7837078` passed JVM tests, lint, both APK builds and the packaged privacy check. |
+
+### Merge verification · 2026-12-30
+
+The [M0 merge](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52804012549) and [first M1 push](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52835020418) received runners but failed before Gradle. The shell could not find `sdkmanager` (exit 127). The workflow now uses `$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager`. After correcting YAML quoting, both hosted runs above matched local results. The temporary runner policy ended. The M0 exception remains historical.
+
+Repeated the offline command above with `--rerun-tasks` from a clean `git archive` of `7837078`. All 80 tasks executed, 15/15 JVM tests passed, lint reported no issues and both APKs built. Privacy and launcher scripts passed. On a fresh read-only, audio-disabled API 37 Pixel_9_Pro AVD, installation succeeded, cold launch returned ok in 3,205 ms and the process remained present after ten seconds. The connected command passed 4/4 with no skips.
 
 ### Emulator observations
 
@@ -88,4 +94,4 @@ Additional local checks on `8715106` using the toolchain above passed.
 - **B1, U1, P1.** The B1 command from a clean source archive with an empty Gradle user home executed 80 tasks in 91 seconds. Both APKs built, JVM tests passed 3/3 and lint reported zero errors and four update warnings. The offline repeat with `--rerun-tasks` passed. The privacy script passed after both builds.
 - **E1, E2, E3.** On the running API 37 emulator, the offline E2 command above passed 2/2 with no skips. Reinstall succeeded and a cold app launch returned `Status: ok` in 967 ms. `bash scripts/test-emulator.sh` passed. The two fresh emulator boots are documented above.
 
-Follow the [reevaluation procedure](TEST_PLAN.md#temporary-local-verification) when GitHub assigns a runner or at the next milestone review.
+See the [M1 reevaluation](#m1-verification) for the subsequent hosted failure and fix.

@@ -4,7 +4,7 @@ Use the [Ubuntu setup and commands](../README.md). Keep automated checks on disp
 
 ## Temporary local verification
 
-Adopted 2026-12-30 because GitHub Actions jobs were queued without a runner. Keep the [Android workflow](../.github/workflows/android.yml) enabled on pushes and pull requests. Use these local checks while scheduling is unreliable.
+The temporary runner policy ended on 2026-12-30 after [M1 push and PR checks passed](TEST_RESULTS.md#m1-verification). Verify the [Android workflow](../.github/workflows/android.yml) on pushes and pull requests alongside these local checks.
 
 | When | What to run locally |
 |---|---|
@@ -14,8 +14,6 @@ Adopted 2026-12-30 because GitHub Actions jobs were queued without a runner. Kee
 | Each milestone | Start from a clean checkout, repeat the build offline with cached dependencies and `--offline --rerun-tasks`, and run applicable regression and device checks. Record commands, environment, results and gaps in [TEST_RESULTS.md](TEST_RESULTS.md). |
 
 Only M0 CI1 has an approved exception for runner unavailability. Record a queued job as pending and an unavailable run as blocked. Investigate any build or test failure, including a failure reported after a merge. Local tests cannot establish hosted success. Samsung screen-off and overnight checks remain required starting at M1.
-
-**Reevaluation.** Review the next hosted run that receives a runner, or revisit at the next milestone review if jobs still cannot start. Compare the hosted build, JVM, lint and privacy results with local evidence. Link the run in the results, record the decision in the roadmap and retire this temporary policy once hosted execution is reliable again.
 
 ## M1 checks
 

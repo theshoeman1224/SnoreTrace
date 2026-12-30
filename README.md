@@ -41,11 +41,9 @@ bash scripts/check-privacy.sh
 
 Use the wrapper. First-time dependency downloads require connectivity. Once cached, append `--offline` to the Gradle command. App operation is offline.
 
-## Temporary local verification
+## Verification
 
-GitHub Actions jobs have been waiting for runners. While that continues, use the build, JVM, lint and privacy checks above for each code change. Run the connected tests below for UI or Android platform changes. Keep Actions enabled and report its result separately.
-
-The [test plan](docs/TEST_PLAN.md#temporary-local-verification) covers clean milestone builds, emulator checks and when to revisit this policy. The [M0 results](docs/TEST_RESULTS.md#temporary-ci1-exception) record the approved exception for hosted CI.
+GitHub Actions runs the build, JVM tests, lint and packaged privacy check on pushes and pull requests. Run the connected tests below for UI or Android platform changes. The [test plan](docs/TEST_PLAN.md#temporary-local-verification) covers clean milestone builds and emulator checks. [M1 results](docs/TEST_RESULTS.md#m1-verification) include the hosted checks and outstanding Samsung tests.
 
 ## Install and test
 
