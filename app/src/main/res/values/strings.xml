@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">SnoreTrace</string>
+    <string name="tonight">Tonight</string>
+    <string name="history">History</string>
+    <string name="trends">Trends</string>
+    <string name="settings">Settings</string>
+    <string name="tonight_hint">Recording is unavailable in this build.</string>
+    <string name="history_hint">Your recorded nights will appear here.</string>
+    <string name="trends_hint">You’ll be able to compare patterns across nights here.</string>
+    <string name="settings_hint">Recording and privacy preferences will appear here.</string>
+</resources>
