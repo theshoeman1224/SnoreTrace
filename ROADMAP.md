@@ -4,7 +4,7 @@
 **Development agent:** Codex, using the user's selected OpenAI 6.3 Astra model  
 **Initial physical test target:** Samsung device, Android 17 / One UI 9.0 (user-provided)  
 **Design:** Modern, minimalist wellness aesthetic; no medical claims  
-**Status:** Through M6 verified locally. Josh authorized progression on emulator passes. [Hardware checks](docs/SAMSUNG_RC.md) are assumed for progression only and remain unverified. See [evidence](docs/TEST_RESULTS.md).
+**Status:** M3–M6 passed local and hosted checks. Josh authorized progression on emulator passes. [Hardware checks](docs/SAMSUNG_RC.md) are assumed for progression only and remain unverified. See [evidence](docs/TEST_RESULTS.md).
 
 ## 1. Goal and boundaries
 
@@ -191,6 +191,6 @@ Use brief decision notes in architecture when choices have lasting impact; a sep
 | M3 Nightly review | Local gate passed, hardware assumed | [Evidence](docs/TEST_RESULTS.md) |
 | M4 History/lifestyle | Local gate passed, hardware assumed | [Evidence](docs/TEST_RESULTS.md) |
 | M5 Privacy/data management | Local gate passed, hardware assumed | [Evidence](docs/TEST_RESULTS.md) |
-| M6 Release candidate | Local gate passed, hardware assumed | [Evidence](docs/TEST_RESULTS.md) |
+| M6 Release candidate | Local and hosted checks passed, hardware assumed for progression | [Evidence](docs/TEST_RESULTS.md#m6-verification) |
 
 Suggested review cadence: request a focused Codex review after each milestone, with additional scrutiny for recording service lifecycle, concurrent buffer/file handling, statistical correctness and privacy. Keep a separate next-milestone prompt short because project context is already in the repository. First milestone should not implement the entire product; build the small foundation and prove it works, then proceed to recording feasibility.
