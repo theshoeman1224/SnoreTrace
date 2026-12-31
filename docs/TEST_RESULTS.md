@@ -1,6 +1,42 @@
 # M2 verification
 
-**2026-12-30 · 0.3.0 debug (3) · Acceptance BLOCKED.** Local tests passed. Samsung testing with detection enabled is outstanding. Josh confirmed M1 D1–D4 and approved proceeding to M2. Those runs used the earlier recording path.
+**2026-12-30 · 0.3.0 debug (3) · Accepted by exception.** Josh explicitly accepted M2 with [Samsung D5 and D6](TEST_PLAN.md#samsung-m2) unverified. Only an emulator was connected during the acceptance review. M1 D1–D4 used the earlier recording path. There is no hardware evidence here for real microphone detection, noise-related storage growth, battery, heat, memory, latency or coverage with overnight inference. Later device gates remain in force. M3 awaits separate approval.
+
+### M2 acceptance review
+
+Rechecked merge `6fb3d81` on the Ubuntu toolchain below. Used a clean `git archive HEAD` copy, then repeated with the two updated Android test sources. The working tree already had all eleven local fixtures. The disposable Pixel_9_Pro API 37 emulator had host audio disabled and airplane mode enabled. No production code, thresholds or dependency pins changed.
+
+```bash
+# Clean copy, before and after adding the test
+./gradlew --offline --rerun-tasks :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+bash scripts/check-privacy.sh
+# Clean baseline only
+bash scripts/test-emulator.sh
+
+# Working tree with prepared fixtures
+export ANDROID_SERIAL=emulator-5582
+adb shell cmd connectivity airplane-mode enable
+adb shell cmd connectivity airplane-mode
+./gradlew --offline --rerun-tasks :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:connectedDebugAndroidTest
+bash scripts/check-privacy.sh
+bash scripts/test-emulator.sh
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -W -n org.snoretrace.app/.MainActivity
+adb exec-out uiautomator dump /dev/tty
+
+# Clean copy with updated tests, without fixtures
+./gradlew --offline :app:connectedDebugAndroidTest
+```
+
+| Checks | Result | Evidence |
+|---|---|---|
+| B1, U1–U3, P2 | PASS | Both debug APKs built. 23/23 JVM tests passed. Clean lint reported no issues. Working tree lint had zero errors and four version notices. Packaged privacy and model hash checks passed. Rechecked embedded labels, manifest and backup exclusions. |
+| E1–E3, E5 | PASS | Cold launch in 839 ms showed Tonight, the privacy warning, 12 hr and Start. Launcher script passed. Desktop cold boots were not repeated. Connected XML with fixtures showed 11/11 passed, zero skips. Without fixtures, Gradle printed 13 tests but XML listed 11 distinct cases, 9 passed and the two expected skips. |
+| E5 positive clip | PASS | The new snore2 test saved Stop before draining the queue. After reopening SQLite and reconciling files, the manual stop remained, no samples were skipped, and one 2,880 ms interval linked to one private file with 3,375 ms of source audio. The [fixture results](#real-model-results) were unchanged. |
+| CI1, E4 | NOT RUN in this review | No push or PR for these test changes. Prior hosted and emulator screen-off results are recorded below. |
+| D5, D6 | NOT RUN / UNVERIFIED | Josh approved an M2-only exception. No physical observations were supplied. |
+
+### Original M2 implementation checks
 
 Ubuntu x86_64, OpenJDK 21.0.13.1, Gradle 9.3.1, AGP 9.1.1, SDK 37.0, Build Tools 36.0.0. Built a clean source copy from `git ls-files -co --exclude-standard -z` with the existing SDK and Gradle caches. Repeated offline. On the working tree, prepared [licensed test cases](DETECTION.md#development-fixtures-only) and ran on a disposable, read-only Pixel_9_Pro API 37 x86_64 AVD with host audio disabled.
 

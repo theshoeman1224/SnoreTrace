@@ -5,7 +5,8 @@
 - Added offline YAMNet detection and one short, app-private AAC example per suspected episode. Clips can contain speech. There is no playback UI or automatic cleanup yet.
 - Tonight shows the latest episode and clip counts, storage used, detector skips, peak delay and incomplete results. Upgrading keeps existing recording metadata.
 - Recheck Stop and deadlines after checkpoint writes. Exclude microphone cleanup time from elapsed time and gaps.
-- Samsung checks passed for M1. The M2 real-microphone, background noise and overnight checks are outstanding.
+- Added an airplane-mode test that drains queued YAMNet input after Stop and verifies the private clip and session after reopening the database.
+- Josh accepted M2 by exception. Samsung checks passed for M1 only. Real microphone detection, background noise and overnight operation with inference remain unverified.
 
 ## Unreleased — M1 (0.2.0 debug)
 

@@ -4,7 +4,7 @@
 **Development agent:** Codex, using the user's selected OpenAI 6.3 Astra model  
 **Initial physical test target:** Samsung device, Android 17 / One UI 9.0 (user-provided)  
 **Design:** Modern, minimalist wellness aesthetic; no medical claims  
-**Status:** M0 and M1 accepted. Josh confirmed the [Samsung M1 checks](docs/TEST_RESULTS.md#m1-verification) and approved M2. M2 is in progress.
+**Status:** M0 and M1 accepted. Josh accepted [M2 by exception](docs/TEST_RESULTS.md#m2-verification) with Samsung D5–D6 unverified. M3 awaits approval.
 
 ## 1. Goal and boundaries
 
@@ -64,7 +64,7 @@ Deliverables:
 
 ### M2 — On-device detection and safe audio event storage
 
-**Implemented, acceptance blocked (2026-12-30).** [Fixed YAMNet rules and licence review](docs/DETECTION.md), asynchronous inference, compressed examples, SQLite migration and [local results](docs/TEST_RESULTS.md#m2-verification) are available. Four of five positive cases detected, no flags on six negatives. [Samsung M2 testing](docs/TEST_PLAN.md#samsung-m2) remains required. M3 has not started.
+**Accepted by exception (2026-12-30).** [Fixed YAMNet rules and licence review](docs/DETECTION.md), asynchronous inference, compressed examples and SQLite migration are implemented. [Local verification](docs/TEST_RESULTS.md#m2-verification) detected four of five positive cases and flagged none of six negatives. Josh accepted the M2 gate with [Samsung D5–D6](docs/TEST_PLAN.md#samsung-m2) unverified. Real-world usefulness, noise and overnight resource use remain open. The exception applies only to M2 and leaves later device gates in force. M3 has not started.
 
 **Goal:** A stream of captured audio becomes timestamped suspected-snoring events and private playable clips.
 
@@ -185,7 +185,7 @@ Use brief decision notes in architecture when choices have lasting impact; a sep
 |---|---|---|
 | M0 Foundation | Accepted with temporary CI1 exception | [Results and cold-start regression](docs/TEST_RESULTS.md) |
 | M1 Recording lifecycle | Accepted | [Results including Samsung confirmation](docs/TEST_RESULTS.md#m1-verification) |
-| M2 Detection | Implemented, acceptance blocked | [Local results and remaining hardware checks](docs/TEST_RESULTS.md#m2-verification) |
+| M2 Detection | Accepted by exception | [Local results and unverified D5–D6](docs/TEST_RESULTS.md#m2-verification) |
 | M3 Nightly review | Not started | — |
 | M4 History/lifestyle | Not started | — |
 | M5 Privacy/data management | Not started | — |
