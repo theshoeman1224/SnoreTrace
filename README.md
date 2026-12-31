@@ -20,6 +20,8 @@ If a clip cannot be saved, goes missing or changes size, its detection can still
 
 The [fixed detector](docs/DETECTION.md) keeps one example per episode (up to 4.335 seconds of source audio). Other audio stays transient. The app checkpoints about every ten seconds and on detections. Crashes can lose pending work. System backup is disabled. No login, network permission, telemetry, audio export or whole-night file.
 
+If a checkpoint cannot be saved, recording stops. After resolving the storage problem, retry recovery to see the last saved progress. Starting again requires another tap.
+
 ## Review and manage nights
 
 - **History** opens prior recordings. Select Compare for two sessions with usable analysis. **Trends** shows one sample per session and can group by a built-in or custom factor. These descriptions cannot establish causes.

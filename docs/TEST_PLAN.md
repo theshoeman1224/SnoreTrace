@@ -4,6 +4,7 @@
 
 1. Run `bash scripts/test-prepare-fixtures.sh` with its valid and truncated fixture cases. PrivacyTest exercises absent, removable and blocked uncommitted files, including the warning and a successful maintenance retry.
 2. DetectionStorageTest checks AAC playback and duration, rollback, missing clips and a truncated file. Reconcile twice and verify the detection survives without a file, link or byte count.
+3. RecordingTest simulates release failure alone and during a failed checkpoint. Expect a microphone error in the first case and only the last durable checkpoint in the second. Repeat E4 with a one-minute limit.
 
 ## M6 Release candidate
 

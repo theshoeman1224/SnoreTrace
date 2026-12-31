@@ -79,90 +79,115 @@ class Recording(
         initial: Session,
         requestedEnd: () -> EndReason?,
         publish: (Session) -> Unit,
-    ): CaptureResult {
-        val origin = elapsedRealtime()
-        var current = initial
-        var frames = 0L
-        var confirmed: Session? = null
-        var storageFailed = false
-        var finished: Session? = null
+    ): CaptureResult = Capture(initial, requestedEnd, publish).run()
 
-        fun checkpoint(): Boolean {
+    private class CheckpointFailure(cause: Exception) : Exception(cause)
+
+    /** Per-run state stays local even if a Recording is used for another attempt. */
+    private inner class Capture(
+        private val initial: Session,
+        private val requestedEnd: () -> EndReason?,
+        private val publish: (Session) -> Unit,
+    ) {
+        private val origin = elapsedRealtime()
+        private var current = initial
+        private var confirmed: Session? = null
+        private var finished: Session? = null
+        private var frames = 0L
+        private var gapFrames = 0L
+        private var lastData = 0L
+        private var nextUpdate = 0L
+        private var nextSave = 10_000L
+
+        fun run(): CaptureResult = try {
+            checkpoint(initial)
+            val reason = record()
+            checkpoint((finished ?: snapshot(elapsed())).end(reason))
+            CaptureResult(confirmed)
+        } catch (_: CheckpointFailure) {
+            CaptureResult(confirmed, storageFailed = true)
+        }
+
+        private fun checkpoint(session: Session) {
             try {
-                store.save(current)
-                confirmed = current
-                return true
-            } catch (_: Exception) {
-                storageFailed = true
-                return false
+                store.save(session)
+            } catch (failure: Exception) {
+                throw CheckpointFailure(failure)
             }
+            confirmed = session
         }
 
-        fun elapsed() = (elapsedRealtime() - origin).coerceAtLeast(0)
-        fun snapshot(now: Long) = current.copy(elapsedMs = now, frames = frames, lastEpochMs = wallTime())
-        fun stopReason() = requestedEnd() ?: if (elapsed() >= initial.limitMs) EndReason.Limit else null
+        private fun elapsed() = (elapsedRealtime() - origin).coerceAtLeast(0)
+        private fun snapshot(now: Long) = current.copy(elapsedMs = now, frames = frames, lastEpochMs = wallTime())
+        private fun stopReason() = requestedEnd() ?: if (elapsed() >= initial.limitMs) EndReason.Limit else null
 
-        fun capture(input: Microphone): EndReason? {
-            stopReason()?.let { return it }
-            input.start()
-            current = snapshot(elapsed()).recording()
-            if (!checkpoint()) return null
-            val samples = ShortArray(SAMPLE_RATE_HZ / 5)
-            var lastData = current.elapsedMs
-            var nextUpdate = 0L
-            var nextSave = 10_000L
-            var gapFrames = 0L
-            while (true) {
-                stopReason()?.let { return it }
-                val now = elapsed()
-                if (now >= nextUpdate) {
-                    input.problem()?.let { return it }
-                    current = snapshot(now)
-                    publish(current)
-                    nextUpdate = now + 1000
-                }
-                if (now >= nextSave) {
-                    current = snapshot(now)
-                    if (!checkpoint()) return null
-                    nextSave = now + 10_000
-                }
-                // A storage or platform call may have outlasted a stop request or deadline.
-                stopReason()?.let { return it }
-                val count = input.read(samples)
-                if (count !in 0..samples.size) return EndReason.Microphone
-                if (count == 0) {
-                    if (now - lastData >= 5000) return EndReason.Microphone
-                    // Measure shortfall only once the native buffer has drained.
-                    val missing = now * SAMPLE_RATE_HZ / 1000 - frames
-                    if (missing - gapFrames > SAMPLE_RATE_HZ / 4) gapFrames = missing
-                    pause(minOf(80, initial.limitMs - now).coerceAtLeast(1))
-                } else {
-                    val offset = frames + gapFrames
-                    frames += count
-                    analysis?.offer(snapshot(elapsed()), offset, samples, count)
-                    lastData = now
-                }
-            }
-        }
-
-        if (!checkpoint()) return CaptureResult(null, storageFailed = true)
-        val reason = try {
+        private fun record(): EndReason = try {
             stopReason() ?: microphone().use { input ->
                 try {
                     capture(input)
                 } finally {
+                    // Exclude microphone release time even when capture failed.
                     finished = snapshot(elapsed())
                 }
             }
+        } catch (failure: CheckpointFailure) {
+            throw failure
         } catch (_: SecurityException) {
             EndReason.Permission
         } catch (_: Exception) {
             EndReason.Microphone
         }
-        if (!storageFailed && reason != null) {
-            current = (finished ?: snapshot(elapsed())).end(reason)
-            checkpoint()
+
+        private fun capture(input: Microphone): EndReason {
+            stopReason()?.let { return it }
+            input.start()
+            current = snapshot(elapsed()).recording()
+            checkpoint(current)
+            lastData = current.elapsedMs
+            val samples = ShortArray(SAMPLE_RATE_HZ / 5)
+            while (true) {
+                stopReason()?.let { return it }
+                val now = elapsed()
+                updateProgress(input, now)?.let { return it }
+                // A storage or platform call may have outlasted a stop request or deadline.
+                stopReason()?.let { return it }
+                readSamples(input, samples, now)?.let { return it }
+            }
         }
-        return CaptureResult(confirmed, storageFailed)
+
+        private fun readSamples(input: Microphone, samples: ShortArray, now: Long): EndReason? {
+            val count = input.read(samples)
+            if (count !in 0..samples.size) return EndReason.Microphone
+            if (count == 0) {
+                if (now - lastData >= 5000) return EndReason.Microphone
+                waitForSamples(now)
+            } else {
+                val offset = frames + gapFrames
+                frames += count
+                analysis?.offer(snapshot(elapsed()), offset, samples, count)
+                lastData = now
+            }
+            return null
+        }
+
+        private fun updateProgress(input: Microphone, now: Long): EndReason? {
+            if (now >= nextUpdate) {
+                input.problem()?.let { return it }
+                publish(snapshot(now))
+                nextUpdate = now + 1000
+            }
+            if (now >= nextSave) {
+                checkpoint(snapshot(now))
+                nextSave = now + 10_000
+            }
+            return null
+        }
+
+        private fun waitForSamples(now: Long) {
+            // Measure shortfall only once the native buffer has drained.
+            val missing = now * SAMPLE_RATE_HZ / 1000 - frames
+            if (missing - gapFrames > SAMPLE_RATE_HZ / 4) gapFrames = missing
+            pause(minOf(80, initial.limitMs - now).coerceAtLeast(1))
+        }
     }
 }

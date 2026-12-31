@@ -44,6 +44,8 @@ Each event transaction can advance the durable checkpoint but cannot rewind prog
 
 ## M1 recording path (baseline before detection)
 
+Each Recording.run call owns a fresh capture loop. Only a successful save advances its confirmed session. A failed save unwinds through microphone release and returns that last checkpoint with a storage error, even if release also fails. Normal termination always supplies an end reason.
+
 ```text
 Tonight → permission result → SnoreTrace.start → RecordingService
        ← StateFlow          ← single worker   ← foreground notification

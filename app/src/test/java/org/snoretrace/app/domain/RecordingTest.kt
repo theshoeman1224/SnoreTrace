@@ -11,6 +11,7 @@ class RecordingTest {
     private var failWrite = -1
     private var onSave: (Session) -> Unit = {}
     private var closeDelay = 0L
+    private var onClose: () -> Unit = {}
     private val store = object : SessionStore {
         override fun latest() = saved.lastOrNull()
         override fun save(session: Session) {
@@ -45,6 +46,7 @@ class RecordingTest {
         override fun close() {
             releases++
             now += closeDelay
+            onClose()
         }
     }
     private val session = Session(1, startEpochMs = 123L, zone = "UTC")
@@ -118,6 +120,25 @@ class RecordingTest {
             assertEquals(EndReason.ProcessLost, store.recover()?.reason)
         }
         assertEquals(3, releases)
+    }
+
+    @Test fun checkpointFailureTakesPrecedenceWhenMicrophoneCloseAlsoFails() {
+        failWrite = 3
+        onClose = { error("release failed") }
+        val result = runCapture()
+        assertEquals(CaptureResult(saved.last(), storageFailed = true), result)
+        assertEquals(10_000L, saved.last().elapsedMs)
+        assertEquals(1, releases)
+        failWrite = -1
+        assertEquals(EndReason.ProcessLost, store.recover()?.reason)
+    }
+
+    @Test fun closeFailureWithoutStorageFailureFinalizesAsMicrophoneError() {
+        onClose = { error("release failed") }
+        val result = runCapture()
+        assertFalse(result.storageFailed)
+        assertEquals(EndReason.Microphone, result.session?.reason)
+        assertEquals(1, releases)
     }
 
     @Test fun stalledOrBrokenInputFailsAndReleases() {
