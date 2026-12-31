@@ -1,5 +1,24 @@
 # Session model
 
+## M2 storage
+
+Private SQLite `capture.db` version 2 extends the version 1 schema below. Upgrade adds nullable columns and the detections table without rewriting prior results. The foreign key is enabled on open. Keep this schema for the planned Room migration.
+
+| Field | Semantics |
+|---|---|
+| sessions.detector | Fixed rule and model ID `yamnet-1/r1`. Null for pre-M2 attempts, which have no detector report. |
+| sessions.dropped_frames, max_latency_ms | Samples rejected by the bounded queue and maximum elapsed delay from enqueue through processing a block, also checking final flush time. Written after draining. Null means incomplete or unavailable. |
+| sessions.reason | Adds Detection for a model or event persistence failure that stops capture. A failure during final drain can leave an intentional stop with incomplete analysis. |
+| detections.session_id, start_frame | Composite key. Parent sessions.id, cascading delete. Start inclusive, end_frame exclusive. |
+| episode_frame, intensity | First detected frame of the episode. Intensity is Light, Moderate or Loud per interval. See [fixed rules](DETECTION.md#fixed-rules). |
+| clip_name, clip_start, clip_frames, clip_bytes | Optional private UUID filename, first source frame, source length in frames and actual encoded bytes. Only the first interval in an episode can own a clip. Null on failure or loss. |
+
+Offsets use 16,000 frames per second from worker start. The running sample index advances even for dropped blocks. At an empty native read, if an additional shortfall exceeds 250 ms, advance the next offset by that shortfall. Discontinuous offsets reset overlap and grouping. This estimates gap location. Device buffering, small gaps and clock drift limit precision. For display add offset time to start_epoch_ms in the saved zone. Sum disjoint interval lengths only. Neither context nor intervening misses count.
+
+Write the encoded file before committing its name. Insert metadata and conditionally advance active progress in one SQLite transaction. A failed transaction attempts file deletion. On recovery remove unreferenced M4As and clear missing or size-mismatched references without deleting detections. A same-size damaged clip may still be undecodable. A crash can discard uncommitted intervals or leave an incomplete analysis. The latest report counts distinct episodes and surviving examples. There is no expiry or export.
+
+## M1 baseline
+
 M1 keeps one metadata row per attempt in the private SQLite database `capture.db`, version 1. M0 had no database. The UI shows the latest attempt, selected by insertion sequence even when wall time moves backwards.
 
 [SessionState](../app/src/main/java/org/snoretrace/app/domain/SessionState.kt) describes allowed transitions within one attempt.

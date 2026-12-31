@@ -11,8 +11,8 @@ android {
         applicationId = "org.snoretrace.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -21,6 +21,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    androidResources { noCompress += "tflite" }
+    sourceSets["androidTest"].assets.directories.add("build/test-fixtures")
 }
 
 dependencies {
@@ -29,6 +31,7 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.compose.material3)
     implementation(libs.coroutines.android)
+    implementation(libs.litert)
 
     testImplementation(libs.junit)
     androidTestImplementation(composeBom)

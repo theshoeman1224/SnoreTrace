@@ -1,6 +1,64 @@
+# M2 verification
+
+**2026-12-30 · 0.3.0 debug (3) · Acceptance BLOCKED.** Local tests passed. Samsung testing with detection enabled is outstanding. Josh confirmed M1 D1–D4 and approved proceeding to M2. Those runs used the earlier recording path.
+
+Ubuntu x86_64, OpenJDK 21.0.13.1, Gradle 9.3.1, AGP 9.1.1, SDK 37.0, Build Tools 36.0.0. Built a clean source copy from `git ls-files -co --exclude-standard -z` with the existing SDK and Gradle caches. Repeated offline. On the working tree, prepared [licensed test cases](DETECTION.md#development-fixtures-only) and ran on a disposable, read-only Pixel_9_Pro API 37 x86_64 AVD with host audio disabled.
+
+```bash
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+bash scripts/check-privacy.sh
+bash scripts/test-emulator.sh
+./gradlew --offline --rerun-tasks :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+bash scripts/check-privacy.sh
+
+bash scripts/prepare-fixtures.sh
+export ANDROID_SERIAL=emulator-5580
+adb shell cmd connectivity airplane-mode enable
+adb shell cmd connectivity airplane-mode
+./gradlew --offline --rerun-tasks :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:connectedDebugAndroidTest
+bash scripts/check-privacy.sh
+bash scripts/test-emulator.sh
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -W -n org.snoretrace.app/.MainActivity
+```
+
+| Checks | Result | Evidence |
+|---|---|---|
+| B1, U1–U3 | PASS | Both debug APKs built. XML reports 3 state, 14 recording and 6 detector tests, zero failures or skips. Clean lint 0 errors, 6 dependency update warnings. Offline working tree lint 0 errors, 4 update warnings. Kept the compatible pins. |
+| P2 | PASS | Permission allowlist, private service, backup flags, bundled model SHA-256, notices and absence of packaged audio passed. Reviewed extraction exclusions, private paths and production code. No export, network or raw audio logging. OEM transfer not exercised. |
+| E1–E3 | PASS | Installed and cold launched in 847 ms. UI Automator showed the clip warning before Start. Navigation, recreation, recording and recovery passed. Launcher script passed. Desktop cold boot trials not repeated. |
+| E4 | PASS (emulator auto-stop) | Granted recording and notification permissions, selected 1 min via UI Automator, sent sleep key 223, waited 63 s, woke with 224 and dismissed keyguard. Stopped at limit 00:01:00, 59.904 s coverage, 0.097 s estimated gap, zero detector skips, 5 ms peak processing delay, no episodes or clips. No remaining service or recording wake lock. Initial UI query returned no controls, retried with ADB exec-out. M1 denial and interruption trials were not repeated. |
+| E5 | PASS | ADB reported airplane mode enabled. Connected XML shows 10 passed, 0 skips (Journal 2, Recording 2, Detection 2, DetectionStorage 4). Includes real inference, upgrade, muted MediaPlayer completion, orphan recovery, missing clips, rollback and failed clip storage. |
+| CI1 | PASS | Both the [push](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52897546932) and [PR #3](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52897563300) for `6d0a22d` passed the Android workflow covering JVM tests, lint, both debug APKs and packaged privacy checks. |
+| D5–D6 | OPEN / UNVERIFIED | Josh requested that the hardware gate remain open at merge. [Samsung checks](TEST_PLAN.md#samsung-m2) still need confirmation of airplane-mode microphone detection, background noise and overnight performance with inference enabled. |
+
+Before merging [PR #3](https://github.com/theshoeman1224/SnoreTrace/pull/3), the offline build and scripts above passed again with 23 JVM tests and four lint update notices. `ANDROID_SERIAL=emulator-5582 ./gradlew --offline :app:connectedDebugAndroidTest` passed 10/10 with zero skips in airplane mode on a separate audio-disabled API 37 emulator. The fixture results below were unchanged.
+
+After E4, `adb shell am force-stop org.snoretrace.app` and the launch command above restored the stopped result, zero episodes, zero bytes, zero detector skips and 5 ms peak delay. UI Automator showed Start recording. The temporary emulator was then closed.
+
+### Real model results
+
+MediaPipe YAMNet float32/1, standalone LiteRT 1.4.2, [yamnet-1/r1](DETECTION.md#fixed-rules). One decision per five-second case, positive if any central hop passes ≥0.35 and the competitor test. **TP 4, FP 0, FN 1, TN 6.**
+
+| Case | Peak snore score | Accepted ms | Example clips requested |
+|---|---:|---:|---:|
+| snore1 | 0.9414 | 960 | 1 |
+| snore2 | 0.9961 | 2880 | 1 |
+| snore3 | 0.9961 | 2400 | 2 |
+| snore4 | 0.9961 | 2400 | 2 |
+| mixed snore1 + speech | 0.1094 | 0 | 0 |
+| breathing | 0.1094 | 0 | 0 |
+| quiet, synthetic speech, cough, fan proxy, wind (each) | 0 | 0 | 0 |
+
+The first rule also vetoed breathing and missed snore1 (3 TP, 2 FN, 0 FP). Removing the parent-class veto recovered snore1. Speech masked the mixed case. There was no false positive in this small set. These are development cases reused for tuning, including related recordings and simulated fan noise. They cannot establish overnight usefulness, false-alarm rates or medical accuracy.
+
+### Debugging observations
+
+The first fixture configuration passed an unsupported directory provider to AGP. The test source set now uses its directories collection. New recording regressions exposed 161,280 frames instead of 160,000 after a manual stop during a save, and 63 seconds elapsed instead of 60 with slow release. Rechecking before reads and snapshotting before release fixed both. A failed clip directory was tested separately from failed checkpoint writes. A physically full disk and older Android versions remain untested.
+
 # M1 verification
 
-**2026-12-30 · 0.2.0 debug (2) · Acceptance BLOCKED.** Local build and emulator checks passed. Only the audio-disabled Pixel_9_Pro API 37 AVD was attached. No Samsung results. The [manual checklist](TEST_PLAN.md#samsung-checklist) remains required before M2.
+**2026-12-30 · 0.2.0 debug (2) · Accepted.** Josh explicitly confirmed all Samsung D1–D4 passed, including at least eight hours charging, and approved M2. This is user-reported hardware evidence. Exact model, per-run measurements, OS build and logs were not supplied. The clean offline repeat below also passed on merge `f7e14ce` with 15 JVM tests, lint, both APKs, privacy and launcher scripts.
 
 Ubuntu x86_64, OpenJDK 21.0.13.1, Gradle 9.3.1, AGP 9.1.1, Platform 37.0 and Build Tools 36.0.0. Used a fresh local clone of `0e7dd07` overlaid with tracked and nonignored new sources from `git ls-files -co --exclude-standard`. Shared the installed SDK and Gradle caches. Also ran the offline build and connected checks from the working directory.
 
@@ -21,7 +79,7 @@ bash scripts/test-emulator.sh
 | E1, E2 | PASS | Installed with `adb -s emulator-5580 install -r app/build/outputs/apk/debug/app-debug.apk` and launched with `adb -s emulator-5580 shell am start -W -n org.snoretrace.app/.MainActivity`. Cold launch returned ok. Connected XML reports 2 JournalTest and 2 RecordingTest cases, zero skips or failures. Includes grant, both Stop controls, duplicate start, stale stop, Activity recreation, SQLite reopen and recovery. |
 | E3 | PASS (script) | Launcher regression script passed. No launcher changes. Fresh emulator boot trials were not repeated. |
 | E4 | PASS (emulator) | See [procedure](TEST_PLAN.md#m1-checks) and observations below. Virtual frames cannot verify audible sound or overnight reliability. |
-| D1–D4 | BLOCKED / NOT RUN | Samsung unavailable. Android 17 and One UI 9.0 are user-reported. Screen-off 15–30 minutes, charging ≥8 hours, unplugged, reboot, interruption, real coverage, power, heat and resource checks remain open. |
+| D1–D4 | PASS (Josh) | [Samsung checklist](TEST_PLAN.md#samsung-checklist) including screen-off, charging ≥8 hours, unplugged and interruption recovery. Android 17 and One UI 9.0 are user-reported. Applies to M1 only. |
 | CI1 | PASS after SDK path fix | Both the [push](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52835124231) and [PR](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52835128535) for `7837078` passed JVM tests, lint, both APK builds and the packaged privacy check. |
 
 ### Merge verification · 2026-12-30

@@ -13,3 +13,13 @@ grep -E 'android:exported\([^)]+\)=false' <<<"$service"
 grep -E 'android:foregroundServiceType\([^)]+\)=0x0*80$' <<<"$service"
 grep -E 'android:allowBackup\([^)]+\)=false' <<<"$manifest"
 grep 'android:dataExtractionRules(' <<<"$manifest"
+
+# The model hash also pins its embedded 521 labels.
+unzip -p "$apk" assets/yamnet.tflite | sha256sum -c <(echo '4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf  -')
+for notice in Apache-2.0.txt LiteRT-LICENSE.txt NOTICE.txt; do
+    unzip -p "$apk" "assets/$notice" | cmp - "app/src/main/assets/$notice"
+done
+if unzip -Z1 "$apk" | grep -Ei '\.(pcm|wav|flac|mp3|aac|m4a|opus|ogg)$'; then
+    echo "Unexpected packaged audio" >&2
+    exit 1
+fi

@@ -1,5 +1,7 @@
 # SnoreTrace · Samsung recording test
 
+**Historical M1 procedure.** The current M2 APK saves short clips that can include speech. Use the [M2 checklist](TEST_PLAN.md#samsung-m2) for 0.3.0.
+
 **M1 · 0.2.0 debug (2) · Ubuntu desktop**\
 Allow about 45 minutes for the short checks, plus one night on a charger. Run the overnight check last. The phone works independently after installation.
 

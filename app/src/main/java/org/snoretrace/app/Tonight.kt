@@ -36,6 +36,7 @@ import androidx.core.net.toUri
 import org.snoretrace.app.domain.DEFAULT_MINUTES
 import org.snoretrace.app.domain.EndReason
 import org.snoretrace.app.domain.Session
+import org.snoretrace.app.domain.SAMPLE_RATE_HZ
 import org.snoretrace.app.domain.SessionState
 import org.snoretrace.app.domain.durationMinutes
 import java.time.Instant
@@ -60,6 +61,13 @@ fun Tonight(app: SnoreTrace, status: RecorderStatus) {
         }
         val session = status.session
         if (session != null) Progress(session)
+        status.report?.let { report ->
+            Text(stringResource(R.string.detections, report.episodes, report.clips, report.bytes))
+            if (report.clips < report.episodes) Text(stringResource(R.string.missing_clip))
+            if (report.incomplete) Text(stringResource(R.string.incomplete))
+            else Text(stringResource(R.string.detection_timing,
+                preciseClock(report.droppedFrames * 1000 / SAMPLE_RATE_HZ), report.maxLatencyMs))
+        }
         if (status.active && session != null) {
             Button(
                 onClick = { app.stop(session.id) },
@@ -70,9 +78,9 @@ fun Tonight(app: SnoreTrace, status: RecorderStatus) {
             }
             Text(stringResource(R.string.auto_stop, durationLabel(session.limitMinutes)))
         } else {
+            Text(stringResource(R.string.tonight_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
             StartControls(app, session?.limitMinutes ?: DEFAULT_MINUTES, status.error)
         }
-        Text(stringResource(R.string.tonight_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -142,6 +150,7 @@ private fun Progress(session: Session) {
         EndReason.Permission -> R.string.permission_lost
         EndReason.Notification -> R.string.notification_lost
         EndReason.Microphone -> R.string.failed
+        EndReason.Detection -> R.string.detection_error
         null -> if (session.state == SessionState.Starting) R.string.starting else R.string.recording
     }
     val start = remember(session.id) {
