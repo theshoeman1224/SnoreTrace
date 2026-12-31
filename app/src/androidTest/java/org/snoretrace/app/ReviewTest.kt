@@ -58,5 +58,15 @@ class ReviewTest {
         app.store.clip(clip).writeBytes(byteArrayOf(1))
         click("Play clip")
         waitFor("Clip unavailable or damaged")
+        ui.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
+        click("Back to journal")
+        waitFor("Review recording")
+        app.store.dao.expire(s.id)
+        open()
+        select(true)
+        ui.onNodeWithText("Clip expired").assertExists()
+        ui.onNodeWithText("Play clip").assertDoesNotExist()
+        ui.onNodeWithText("Settings").performClick()
+        waitFor("Lifestyle defaults")
     }
 }

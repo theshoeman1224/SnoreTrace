@@ -56,17 +56,9 @@ fun Review(app: SnoreTrace, id: String, back: () -> Unit) {
             return@LazyColumn
         }
         item { Progress(data.session) }
+        item { DeleteSession(app, id, back) }
         item {
-            val status by app.status.collectAsState()
-            var deleting by remember { mutableStateOf(false) }
-            TextButton(onClick = { deleting = true }, enabled = !status.active && !status.loading) { Text("Delete session") }
-            if (deleting) Confirm("Delete recording?", "Permanently delete these statistics, notes and clips.",
-                { deleting = false }) { if (app.manage { dao.delete(id) }) back() }
-        }
-        item {
-            var editing by remember { mutableStateOf(false) }
-            TextButton(enabled = action == null, onClick = { editing = true }) { Text("Edit lifestyle & notes") }
-            if (editing) EditEntry(Entry(data.factors.ifEmpty { builtIns }, data.notes), { editing = false }) { entry ->
+            EditLifestyle(data, enabled = action == null) { entry ->
                 change = { app.store.edit(id, entry) }
             }
         }
@@ -80,18 +72,53 @@ fun Review(app: SnoreTrace, id: String, back: () -> Unit) {
                 if (group === excluded && group.isNotEmpty()) item { Text("Marked as false positives") }
                 items(group, key = { it.start }) { episode ->
                     val start = episode.start
-                    Column {
-                        OutlinedButton(onClick = { selected = if (selected == start) null else start }) {
-                            Text("${data.session.label(start)} · ${episode.peak} · ${seconds(episode.span)}")
-                        }
-                        if (selected == start) {
-                            Playback(app.store, episode)
-                            Button(enabled = action == null, onClick = {
-                                change = { app.store.correct(id, start, !episode.excluded) }
-                            }) { Text(if (episode.excluded) "Restore episode" else "Mark false positive") }
-                        }
-                    }
+                    EpisodeRow(
+                        app.store, data.session, episode,
+                        selected = selected == start,
+                        enabled = action == null,
+                        toggle = { selected = if (selected == start) null else start },
+                        correct = { change = { app.store.correct(id, start, !episode.excluded) } },
+                    )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeleteSession(app: SnoreTrace, id: String, back: () -> Unit) {
+    val status by app.status.collectAsState()
+    var deleting by remember { mutableStateOf(false) }
+    TextButton(onClick = { deleting = true }, enabled = !status.active && !status.loading) { Text("Delete session") }
+    if (deleting) Confirm("Delete recording?", "Permanently delete these statistics, notes and clips.",
+        { deleting = false }) { if (app.manage { dao.delete(id) }) back() }
+}
+
+@Composable
+private fun EditLifestyle(data: Night, enabled: Boolean, save: (Entry) -> Unit) {
+    var editing by remember { mutableStateOf(false) }
+    TextButton(enabled = enabled, onClick = { editing = true }) { Text("Edit lifestyle & notes") }
+    if (editing) EditEntry(Entry(data.factors.ifEmpty { builtIns }, data.notes), { editing = false }, save)
+}
+
+@Composable
+private fun EpisodeRow(
+    store: SessionDatabase,
+    session: Session,
+    episode: Episode,
+    selected: Boolean,
+    enabled: Boolean,
+    toggle: () -> Unit,
+    correct: () -> Unit,
+) {
+    Column {
+        OutlinedButton(onClick = toggle) {
+            Text("${session.label(episode.start)} · ${episode.peak} · ${seconds(episode.span)}")
+        }
+        if (selected) {
+            Playback(store, episode)
+            Button(enabled = enabled, onClick = correct) {
+                Text(if (episode.excluded) "Restore episode" else "Mark false positive")
             }
         }
     }

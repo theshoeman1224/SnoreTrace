@@ -11,6 +11,38 @@ class LifestyleTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
     @org.junit.Before fun setup() = ui.enterJournal()
 
+    @Test fun duplicateLabelIsRejectedAndArchiveCanBeUndone() {
+        val app = ui.activity.application as SnoreTrace
+        val original = app.store.defaults()
+        fun open(text: String) {
+            ui.waitUntil(5000) { ui.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+            ui.onNodeWithText(text).performScrollTo().performClick()
+        }
+        fun save() = ui.onNodeWithText("Save").performClick()
+        try {
+            ui.onNodeWithText("Settings").performClick()
+            open("Add factor")
+            val name = ui.onNode(hasSetTextAction())
+            name.performTextInput(" exercise ")
+            ui.onNodeWithText("Save").assertIsNotEnabled()
+            name.performTextReplacement("Test routine")
+            save()
+            open("Test routine · Unknown")
+            val created = app.store.defaults().last()
+            open("Archive")
+            save()
+            open("Test routine · Archived")
+            assertEquals(created.copy(archived = true), app.store.defaults().last())
+            open("Reinstate")
+            save()
+            open("Test routine · Unknown")
+            assertEquals(original + created, app.store.defaults())
+            ui.onNodeWithText("Cancel").performClick()
+        } finally {
+            app.store.setDefaults(original)
+        }
+    }
+
     @Test fun weekOfSnapshotsAndComparison() {
         val app = ui.activity.application as SnoreTrace
         ui.waitUntil(5000) { !app.status.value.loading }

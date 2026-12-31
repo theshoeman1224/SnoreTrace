@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Handle failed cleanup of incomplete clips during encoding and database rollback. Keep the detection when only audio saving fails.
+- Simplify AAC encoding, recovery, checkpoint handling, document headers and Compose screens. Add regression coverage for storage failures, private text, factor edits and expired playback. Database and document formats are unchanged.
 
 ## M6 · 0.7.0-rc1 · Release candidate
 
