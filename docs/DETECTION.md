@@ -5,7 +5,7 @@
 The app bundles the unmodified [MediaPipe YAMNet float32/1 model](https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite) with its embedded labels. The SHA-256 matches [Google's sample](https://github.com/google-ai-edge/mediapipe-samples/blob/main/examples/audio_classifier/android/app/download_model.gradle.kts). To independently verify from the repository root, run the following on a connected development host.
 
 ```bash
-curl -fsSL https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite -o build/yamnet-check.tflite
+curl -fsSL --proto '=https' --proto-redir '=https' https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite -o build/yamnet-check.tflite
 echo '4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf  build/yamnet-check.tflite' | sha256sum -c -
 cmp build/yamnet-check.tflite app/src/main/assets/yamnet.tflite
 unzip -p app/src/main/assets/yamnet.tflite yamnet_label_list.txt | nl -v0
