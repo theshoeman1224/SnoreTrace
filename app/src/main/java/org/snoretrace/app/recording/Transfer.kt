@@ -44,6 +44,21 @@ private fun Night.csv(shareFactors: Boolean): String = buildString {
     }
 }
 
+private const val CSV_HEADER = "startMs,zone,recordedMs,coveredMs,gapMs,reason,detector,droppedFrames,detectedFrames," +
+    "percent,episodes,longestFrames,factors,startFrame,endFrame,episodeFrame,intensity,excluded\r\n"
+
+private fun SessionDatabase.jsonHeader(backup: Boolean): String {
+    val header = JSONObject().put("format", if (backup) FORMAT else "SnoreTrace-statistics-1")
+    if (backup) {
+        val p = checkNotNull(policy())
+        header.put("theme", appearance().name)
+            .put("audioDays", p.audio)
+            .put("statsDays", p.stats)
+            .put("defaults", encodeFactors(defaults()))
+    }
+    return header.toString().dropLast(1) + ",\"sessions\":["
+}
+
 fun SessionDatabase.writeDocument(output: OutputStream, type: Document, shareFactors: Boolean = false) {
     val backup = type == Document.Backup
     val buffer = if (backup) ByteArrayOutputStream() else null
@@ -53,16 +68,7 @@ fun SessionDatabase.writeDocument(output: OutputStream, type: Document, shareFac
         (buffer ?: output).write(bytes)
     }
     val csv = type == Document.CSV
-    if (csv) emit("startMs,zone,recordedMs,coveredMs,gapMs,reason,detector,droppedFrames,detectedFrames," +
-        "percent,episodes,longestFrames,factors,startFrame,endFrame,episodeFrame,intensity,excluded\r\n")
-    else {
-        val header = JSONObject().put("format", if (backup) FORMAT else "SnoreTrace-statistics-1")
-        if (backup) {
-            val p = checkNotNull(policy())
-            header.put("theme", appearance().name).put("audioDays", p.audio).put("statsDays", p.stats).put("defaults", encodeFactors(defaults()))
-        }
-        emit(header.toString().dropLast(1) + ",\"sessions\":[")
-    }
+    emit(if (csv) CSV_HEADER else jsonHeader(backup))
     val ids = dao.orderedIds()
     ids.forEachIndexed { index, id ->
         val n = review(id)

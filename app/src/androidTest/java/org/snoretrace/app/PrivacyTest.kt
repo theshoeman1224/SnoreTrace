@@ -85,6 +85,46 @@ class PrivacyTest {
         assertFalse(orphan.exists())
     }
 
+    @Test fun emptyAndMultipleSessionDocumentsKeepHeadersOrderAndTextPrivacy() {
+        fun write(type: Document) = ByteArrayOutputStream().also {
+            db.writeDocument(it, type, shareFactors = true)
+        }.toString("UTF-8")
+
+        db.setPolicy(RetentionPolicy())
+        val header = write(Document.CSV)
+        assertEquals(18, header.trimEnd().split(',').size)
+        assertTrue(header.endsWith("excluded\r\n"))
+        val empty = JSONObject(write(Document.JSON))
+        assertEquals("SnoreTrace-statistics-1", empty.getString("format"))
+        assertEquals(0, empty.getJSONArray("sessions").length())
+        assertTrue(readBackup(write(Document.Backup).byteInputStream()).nights.isEmpty())
+
+        val text = Factor(UUID.randomUUID().toString(), "Private", Kind.Text, value = "test-only text")
+        val entry = Entry(builtIns + text, "test-only note")
+        val sessions = listOf(s, Session(1, startEpochMs = 100))
+        for (session in sessions) {
+            db.save(session, entry)
+            db.save(session.end(EndReason.Manual))
+        }
+        val csv = write(Document.CSV)
+        assertTrue(csv.startsWith(header))
+        assertEquals(3, csv.trimEnd().lines().size)
+        val json = write(Document.JSON)
+        for (export in listOf(csv, json)) {
+            assertTrue(export.contains("Exercise"))
+            assertFalse(export.contains(text.value) || export.contains(entry.notes))
+        }
+        val rows = JSONObject(json).getJSONArray("sessions")
+        assertEquals(2, rows.length())
+        val restored = readBackup(write(Document.Backup).byteInputStream()).nights
+        assertEquals(sessions.map { it.id }, restored.map { it.session.id })
+        sessions.forEachIndexed { index, session ->
+            assertEquals(session.startEpochMs, rows.getJSONObject(index).getLong("start"))
+            assertEquals(entry.notes, restored[index].notes)
+            assertEquals(text, restored[index].factors.last())
+        }
+    }
+
     @Test fun documentsNeverIncludeClipsAndRestoreRollsBack() {
         seed()
         val file = directory.listFiles()!!.single()

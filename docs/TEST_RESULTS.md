@@ -17,6 +17,8 @@ ANDROID_SERIAL=emulator-5582 ./gradlew --offline :app:connectedDebugAndroidTest
 
 3. Recording lifecycle (S3776, S6619) · PASS locally. 33 JVM and 20 connected tests, zero skips. Release failure alone and after a failed checkpoint passed before and after refactoring. Both APK privacy checks, builds and scripts passed. Lint reported zero errors and two version notices. E4 on emulator-5582 with a one-minute limit and screen off after start stopped at 60 s, with 59.904 s coverage, 0.096 s estimated gap, no detector skips, 8 ms peak delay and no remaining recording service. The shortfall’s cause is unconfirmed.
 
+4. Export and backup headers (S3776) · PASS locally. 33 JVM and 21 connected tests, zero skips, including empty and multiple-session documents, structured factor opt-in and private text round trips. Both APK privacy checks, builds and scripts passed. Lint reported zero errors and two version notices.
+
 # Fixture download security check
 
 2026-12-31 · [SonarQube shell:S6506](https://sonarcloud.io/project/issues?id=theshoeman1224_SnoreTrace&open=AaLKRd9pkNxXfLZ8TGCQ) · PASS locally. Hosted CI, SonarQube rescan and physical tests NOT RUN for this change.
