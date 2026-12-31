@@ -4,7 +4,7 @@
 
 An offline Android snoring journal in early development. Intended for personal reflection only. It cannot diagnose sleep conditions.
 
-**M3 · 0.4.0 · Nightly review** Open **Review recording** after stopping for estimated snoring, intensity and the timeline. Select an episode to play its example, mark a false positive or restore it. Earlier recordings survive the Room upgrade. See [local results](docs/TEST_RESULTS.md) and the [Samsung checklist](docs/TEST_PLAN.md). Hardware results after M1 remain unverified.
+**M4 · 0.5.0 · Lifestyle and history** Set defaults and add or archive custom factors in **Settings**. Edit **Lifestyle & notes** before Start or in review. **History** opens recordings and compares two sessions. **Trends** groups by factor and filters by value, time range and metric. See [local results](docs/TEST_RESULTS.md) and the [Samsung checklist](docs/TEST_PLAN.md). Hardware results after M1 remain unverified.
 
 **Before recording**, get permission from everyone nearby. False positives and short context can include speech. Clips and statistics remain until you clear app storage or uninstall, which deletes everything. There is no in-app deletion, automatic expiry or storage warning yet. Check free space before long runs.
 
@@ -14,7 +14,7 @@ An offline Android snoring journal in early development. Intended for personal r
 2. Tap **Start recording** and allow microphone and notifications. The app requires visible recording controls. If blocked, enable both permissions and the Recording controls channel in app settings, then tap Start again.
 3. Leave the app or lock the screen. Use **Stop recording** on Tonight or in the notification, or wait for the selected limit. Dismissing or blocking the notification can interrupt capture.
 4. Check the latest attempt’s outcome, elapsed recording time, sample coverage and estimated gap. After process loss or reboot, reopen the app to see saved progress. Recording never restarts automatically.
-5. After stopping, Tonight shows suspected episodes, clips saved, bytes, detector skips and processing delay for the latest M2 attempt. Missing clips and incomplete analysis are flagged. Sample coverage counts delivered frames, including silence. The app cannot measure time asleep.
+5. After stopping, tap **Review recording** to see detected time and select episodes for playback, correction and undo. Tonight shows suspected episodes, clips saved, bytes, detector skips and processing delay for the latest M2 attempt. Missing clips and incomplete analysis are flagged. Sample coverage counts delivered frames, including silence. The app cannot measure time asleep.
 
 The [fixed detector](docs/DETECTION.md) keeps one example per episode (up to 4.335 seconds of source audio). Other audio stays transient. The app checkpoints about every ten seconds and on detections. Crashes can lose pending work. System backup is disabled. No login, network permission, telemetry, audio export or whole-night file.
 

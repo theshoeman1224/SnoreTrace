@@ -22,7 +22,7 @@ class JournalTest {
             "Tonight" to R.string.tonight_hint,
         )) {
             compose.onNode(hasText(tab) and hasClickAction()).performClick().assertIsSelected()
-            compose.onNodeWithText(compose.activity.getString(hint)).assertIsDisplayed()
+            compose.onNodeWithText(if (tab == "Tonight") compose.activity.getString(hint) else if (tab == "Settings") "Lifestyle defaults" else "No recordings yet").assertIsDisplayed()
         }
     }
 
@@ -31,6 +31,6 @@ class JournalTest {
         compose.onNode(trends).performClick()
         compose.activityRule.scenario.recreate()
         compose.onNode(trends).assertIsSelected()
-        compose.onNodeWithText(compose.activity.getString(R.string.trends_hint)).assertIsDisplayed()
+        compose.onNodeWithText("No recordings yet").assertIsDisplayed()
     }
 }

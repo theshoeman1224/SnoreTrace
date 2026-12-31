@@ -12,6 +12,7 @@ data class Attempt(
     val limit_minutes: Int, val elapsed_ms: Long, val frames: Long, val state: SessionState,
     val reason: EndReason?, val detector: String?, val dropped_frames: Long?, val max_latency_ms: Long?,
     val notes: String,
+    @ColumnInfo(defaultValue = "'[]'") val factors: String,
 ) {
     fun session() = Session(limit_minutes, id, start_epoch_ms, last_epoch_ms, zone, elapsed_ms, frames, state, reason)
 }
@@ -25,8 +26,30 @@ data class Hit(
     val clip_bytes: Long?, val excluded: Boolean, val expired: Boolean,
 )
 
+@Entity(tableName = "preferences")
+data class Preference(@PrimaryKey val key: String, val value: String)
+
+val lifestyleMigration = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE sessions ADD COLUMN factors TEXT NOT NULL DEFAULT '[]'")
+        db.execSQL("CREATE TABLE preferences (`key` TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)")
+    }
+}
+
 @Dao
 interface JournalDao {
+    @Query("SELECT id FROM sessions WHERE state NOT IN ('Starting','Recording') ORDER BY start_epoch_ms DESC, sequence DESC")
+    fun ids(): List<String>
+
+    @Query("SELECT value FROM preferences WHERE `key`=:key")
+    fun preference(key: String): String?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun put(preference: Preference)
+
+    @Query("UPDATE sessions SET factors=:factors,notes=:notes WHERE id=:id")
+    fun edit(id: String, factors: String, notes: String): Int
+
     @Query("SELECT * FROM sessions WHERE id=:id")
     fun attempt(id: String): Attempt?
 
@@ -40,7 +63,7 @@ interface JournalDao {
     fun annotate(id: String, notes: String): Int
 }
 
-@Database(entities = [Attempt::class, Hit::class], version = 3)
+@Database(entities = [Attempt::class, Hit::class, Preference::class], version = 4)
 abstract class JournalDb : RoomDatabase() {
     abstract fun journal(): JournalDao
 }

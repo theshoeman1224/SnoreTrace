@@ -88,6 +88,18 @@ fun Tonight(app: SnoreTrace, status: RecorderStatus, review: (String) -> Unit) {
 @Composable
 private fun StartControls(app: SnoreTrace, initialMinutes: Int, error: Int?) {
     val context = LocalContext.current
+    var entry by remember { mutableStateOf<org.snoretrace.app.domain.Entry?>(null) }
+    var defaults by remember { mutableStateOf<org.snoretrace.app.domain.Entry?>(null) }
+    var editing by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        defaults = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { org.snoretrace.app.domain.Entry(app.store.defaults()).snapshot() }.getOrNull()
+        }
+    }
+    defaults?.let { initial ->
+        TextButton(onClick = { editing = true }) { Text(if (entry == null) "Lifestyle & notes" else "Edit tonight’s values") }
+        if (editing) EditEntry(entry ?: initial, { editing = false }) { entry = it }
+    }
     var minutes by rememberSaveable { mutableIntStateOf(initialMinutes) }
     var expanded by remember { mutableStateOf(false) }
     var denied by remember { mutableStateOf(false) }
@@ -103,7 +115,7 @@ private fun StartControls(app: SnoreTrace, initialMinutes: Int, error: Int?) {
         if (requesting) {
             requesting = false
             denied = !permitted()
-            if (!denied) app.start(minutes)
+            if (!denied) app.start(minutes, entry)
         }
     }
 
@@ -122,7 +134,7 @@ private fun StartControls(app: SnoreTrace, initialMinutes: Int, error: Int?) {
     }
     Button(
         onClick = {
-            if (permitted()) app.start(minutes)
+            if (permitted()) app.start(minutes, entry)
             else {
                 requesting = true
                 launcher.launch(required)

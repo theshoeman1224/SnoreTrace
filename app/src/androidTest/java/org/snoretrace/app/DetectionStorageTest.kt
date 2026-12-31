@@ -41,7 +41,7 @@ class DetectionStorageTest {
             db.version = 1
         }
         database().use { db ->
-            assertEquals(3, db.readableDatabase.version)
+            assertEquals(4, db.readableDatabase.version)
             val recovered = db.recover()!!
             assertEquals(EndReason.ProcessLost, recovered.reason)
             assertEquals(16_000L, recovered.frames)

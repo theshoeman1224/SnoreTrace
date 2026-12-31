@@ -1,3 +1,7 @@
+# M4 verification
+
+M4 · 0.5.0 · PASS · M3 local commands on the same emulator. 28 JVM and 14 connected tests with fixtures, no skips. Fresh offline build, lint, privacy and launcher checks passed. E8 uses synthetic sessions only. Physical repeat NOT RUN. M4 CI pending push.
+
 # M3 verification
 
 M3 · 0.4.0 · PASS on Ubuntu, JDK 21, disposable Pixel_9_Pro API 37 with airplane mode and host audio disabled. 26 JVM cases and 13 connected cases, zero skips. U4–U5 and E6–E7 include 5% → 2% → 5%, Room upgrades, missing file, player start, damaged media and recreation. Existing tests cover capture, real fixtures and muted playback to completion. D7 NOT RUN on Samsung, assumed for progression per Josh. Hosted CI pending push. E4 and desktop cold boot were not repeated.

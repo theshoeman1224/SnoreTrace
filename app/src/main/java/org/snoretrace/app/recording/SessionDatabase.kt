@@ -2,6 +2,8 @@ package org.snoretrace.app.recording
 
 import android.content.ContentValues
 import android.content.Context
+import org.json.JSONArray
+import org.snoretrace.app.domain.*
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import org.snoretrace.app.domain.Episode
@@ -29,7 +31,7 @@ class SessionDatabase(
 ) : AutoCloseable, SessionStore {
     private val clips = Clips(directory)
     private val room = Room.databaseBuilder(context, JournalDb::class.java, name)
-        .addMigrations(legacyMigration(1), legacyMigration(2)).build()
+        .addMigrations(legacyMigration(1), legacyMigration(2), lifestyleMigration).build()
     private val dao get() = room.journal()
     val readableDatabase get() = room.openHelper.writableDatabase
     private val writableDatabase get() = readableDatabase
@@ -42,7 +44,22 @@ class SessionDatabase(
             Episode(hits.map { Detection(it.start_frame, it.end_frame, it.episode_frame, it.intensity) },
                 first.excluded, first.expired, first.clip_name)
         }
-        Night(row.session(), row.detector, row.dropped_frames, row.max_latency_ms, episodes, row.notes)
+        Night(row.session(), row.detector, row.dropped_frames, row.max_latency_ms, episodes, row.notes,
+            decodeFactors(JSONArray(row.factors)))
+    }
+
+    fun history() = dao.ids().map { review(it).sample() }
+
+    fun defaults() = dao.preference("defaults")?.let { decodeFactors(JSONArray(it)) } ?: builtIns
+
+    fun setDefaults(factors: List<Factor>) {
+        require(Entry(factors).valid())
+        dao.put(Preference("defaults", encodeFactors(factors).toString()))
+    }
+
+    fun edit(id: String, entry: Entry) {
+        require(entry.valid())
+        check(dao.edit(id, encodeFactors(entry.factors).toString(), entry.notes) == 1)
     }
 
     fun correct(id: String, start: Long, exclude: Boolean) {
@@ -76,7 +93,9 @@ class SessionDatabase(
         )
     }
 
-    override fun save(session: Session) {
+    override fun save(session: Session) = save(session, null)
+
+    fun save(session: Session, draft: Entry?) {
         val values = ContentValues().apply {
             put("last_epoch_ms", session.lastEpochMs)
             put("elapsed_ms", session.elapsedMs)
@@ -85,7 +104,10 @@ class SessionDatabase(
             put("reason", session.reason?.name)
         }
         if (session.state == SessionState.Starting) {
-            values.put("notes", "")
+            val entry = (draft ?: Entry(defaults())).snapshot()
+            require(entry.valid())
+            values.put("notes", entry.notes)
+            values.put("factors", encodeFactors(entry.factors).toString())
             values.put("detector", DETECTOR_VERSION)
             values.put("id", session.id)
             values.put("start_epoch_ms", session.startEpochMs)

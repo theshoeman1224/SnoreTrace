@@ -4,7 +4,7 @@
 **Development agent:** Codex, using the user's selected OpenAI 6.3 Astra model  
 **Initial physical test target:** Samsung device, Android 17 / One UI 9.0 (user-provided)  
 **Design:** Modern, minimalist wellness aesthetic; no medical claims  
-**Status:** Through M3 verified locally. Josh authorized progression on emulator passes. [Hardware checks](docs/TEST_PLAN.md) are assumed for progression only and remain unverified. See [evidence](docs/TEST_RESULTS.md).
+**Status:** Through M4 verified locally. Josh authorized progression on emulator passes. [Hardware checks](docs/TEST_PLAN.md) are assumed for progression only and remain unverified. See [evidence](docs/TEST_RESULTS.md).
 
 ## 1. Goal and boundaries
 
@@ -187,7 +187,7 @@ Use brief decision notes in architecture when choices have lasting impact; a sep
 | M1 Recording lifecycle | Accepted | [Results including Samsung confirmation](docs/TEST_RESULTS.md#m1-verification) |
 | M2 Detection | Accepted by exception | [Local results and unverified D5–D6](docs/TEST_RESULTS.md#m2-verification) |
 | M3 Nightly review | Local gate passed, hardware assumed | [Evidence](docs/TEST_RESULTS.md) |
-| M4 History/lifestyle | Not started | — |
+| M4 History/lifestyle | Local gate passed, hardware assumed | [Evidence](docs/TEST_RESULTS.md) |
 | M5 Privacy/data management | Not started | — |
 | M6 Release candidate | Not started | — |
 

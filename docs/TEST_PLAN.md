@@ -1,5 +1,9 @@
 # SnoreTrace test plan
 
+## M4 Lifestyle and history
+
+U6 · Run LifestyleTest on JVM for defaults, invalid values, date boundaries, duplicate dates and corrected means. E8 · Run the connected suite with a synthetic seven-day series. Create a custom factor, change defaults, archive and rename, compare two sessions and filter Trends. Expect 10% vs 0%, with Yes averaging (0 + 40 + 60)/3 = 33.33% for three samples. On hardware repeat with personal records, edit a note and check the saved values after reopening.
+
 Use the [Ubuntu setup and commands](../README.md). Keep automated checks on disposable test targets. Never collect private audio or submit unredacted device logs.
 
 ## Temporary local verification

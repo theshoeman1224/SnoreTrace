@@ -50,6 +50,13 @@ fun Review(app: SnoreTrace, id: String, back: () -> Unit) {
             return@LazyColumn
         }
         item { Progress(data.session) }
+        item {
+            var editing by remember { mutableStateOf(false) }
+            TextButton(enabled = action == null, onClick = { editing = true }) { Text("Edit lifestyle & notes") }
+            if (editing) EditEntry(Entry(data.factors.ifEmpty { builtIns }, data.notes), { editing = false }) { entry ->
+                change = { app.store.edit(id, entry) }
+            }
+        }
         if (data.detector == null) item { Text("Recorded before detection was available.") }
         else {
             item { Summary(data) }

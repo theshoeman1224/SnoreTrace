@@ -1,5 +1,9 @@
 # Session model
 
+## M4 Lifestyle and history
+
+Room v4 adds preferences and a JSON array of factors per session. Empty arrays represent legacy recordings. Each factor has a stable ID, label, kind, choices, value and archive flag. Empty values mean unknown. Defaults include nonnegative drinks, position, exercise and nasal strips. Notes allow 4,000 characters. A sample is one usable analysis with positive coverage, even if several start on one date. Group means are unweighted. Ranges count calendar dates including today in recorded local dates. A missing episode contributes zero to longest-span trends.
+
 ## M3 Nightly review
 
 Room v3 rebuilds v1/v2 with explicit indices and stable sequence numbers. Notes default empty. Excluded and expired flags default false. Group by session and episode start. Sum the union of included hits in start order, assigning overlaps to the earlier interval. Longest span includes internal misses. Divide by delivered frames capped at elapsed time, including detector skips. Zero coverage or legacy analysis gives no percentage. Show offsets in the original zone. A missing clip leaves the episode intact.

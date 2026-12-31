@@ -42,6 +42,7 @@ class SnoreTrace : Application() {
     internal val store by lazy { SessionDatabase(this) }
     private val mutable = MutableStateFlow(RecorderStatus())
     val status = mutable.asStateFlow()
+    private var draft: org.snoretrace.app.domain.Entry? = null
     private var pending: Session? = null
     private var end: AtomicReference<EndReason?>? = null
 
@@ -75,7 +76,7 @@ class SnoreTrace : Application() {
         }
     }
 
-    fun start(minutes: Int) {
+    fun start(minutes: Int, entry: org.snoretrace.app.domain.Entry? = null) {
         val previous = status.value
         if (previous.loading || previous.active || previous.error == R.string.storage_error) return
         try {
@@ -87,6 +88,7 @@ class SnoreTrace : Application() {
             }
             val session = Session(minutes)
             pending = session
+            draft = entry
             end = AtomicReference(null)
             mutable.value = RecorderStatus(session)
             startForegroundService(Intent(this, RecordingService::class.java).putExtra("id", session.id))
@@ -117,6 +119,8 @@ class SnoreTrace : Application() {
 
     fun record(session: Session, onReleased: () -> Unit) {
         val requested = checkNotNull(end)
+        val entry = draft
+        draft = null
         scope.launch {
             val result = try {
                 withContext(Dispatchers.IO) {
@@ -124,7 +128,9 @@ class SnoreTrace : Application() {
                     val worker = async { analyze(analysis, requested) }
                     val capture = try {
                         Recording(
-                            store, { AndroidMicrophone(this@SnoreTrace, session.limitMs) },
+                            object : org.snoretrace.app.domain.SessionStore by store {
+                                override fun save(session: Session) = store.save(session, entry)
+                            }, { AndroidMicrophone(this@SnoreTrace, session.limitMs) },
                             SystemClock::elapsedRealtime, analysis = analysis,
                         ).run(session, requested::get) { progress ->
                             scope.launch {

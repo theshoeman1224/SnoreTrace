@@ -1,5 +1,9 @@
 # Requirements
 
+## M4 Lifestyle and history
+
+R11 · U6 and E8 cover snapshot defaults, validation, rename and archive, per-session edits, notes, two-session comparison and descriptive trends with unknown values and sample counts. No causal interpretation.
+
 ## M3 Nightly review
 
 R10 · U4–U5 and E6–E7 verify interval union, elapsed and captured time, recorded-zone display, reversible whole-episode exclusion, private playback, unavailable clips and durable migration. Repeat D7 on Samsung.

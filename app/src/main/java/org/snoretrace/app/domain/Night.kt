@@ -23,6 +23,7 @@ data class Night(
     val latency: Long?,
     val episodes: List<Episode>,
     val notes: String = "",
+    val factors: List<Factor> = emptyList(),
 ) {
     val included = episodes.filterNot { it.excluded }
     val longest = included.maxOfOrNull { it.span }

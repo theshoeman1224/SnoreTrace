@@ -1,5 +1,9 @@
 # Changelog
 
+## M4 · 0.5.0 · Lifestyle and history
+
+Set defaults and add or archive custom factors in **Settings**. Edit **Lifestyle & notes** before Start or in review. **History** opens recordings and compares two sessions. **Trends** groups by factor and filters by value, time range and metric.
+
 ## M3 · 0.4.0 · Nightly review
 
 Open **Review recording** after stopping for estimated snoring, intensity and the timeline. Select an episode to play its example, mark a false positive or restore it. Earlier recordings survive the Room upgrade.

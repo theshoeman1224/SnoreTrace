@@ -1,5 +1,9 @@
 # Architecture
 
+## M4 Lifestyle and history
+
+Room stores defaults and each session’s independent factor snapshot. A Tonight override is in memory until Start, leaving Tonight discards it. Save it with the initial checkpoint. History reads one session at a time and keeps summaries. Compose draws labeled proportional bars for one series without a chart dependency. Reopening a tab reads fresh corrected results.
+
 ## M3 Nightly review
 
 Use [Room 2.8.5](https://developer.android.com/jetpack/androidx/releases/room) with [KSP 2.3.6](https://github.com/google/ksp/releases/tag/2.3.6). Retain the checkpoint SQL on the Room connection. Read reviews in one transaction, update all runs in one statement. [MediaPlayer](https://developer.android.com/reference/android/media/MediaPlayer) prepares asynchronously and releases on pause, leaving the selection, errors and completion. Compose draws the timeline directly and exposes equivalent selectable rows.
