@@ -69,6 +69,8 @@ Repeat B1, U1–U2, E1–E3 and CI1. Use the M2 privacy expectations below in pl
 | P2 | Run `bash scripts/check-privacy.sh`. Check permission allowlist, backup flags, model checksum, licence files and absence of packaged audio. Review both extraction lists and ensure no raw audio logs, export or full-session file. |
 | E5 | Connected tests exercise actual offline YAMNet, silence, optional labeled cases, v1 migration, private AAC encoding and muted playback, duplicate rollback, unwritable directory, orphan and missing file recovery. With snore2, save Stop before draining 25 queued blocks. Reopen and reconcile. Expect the manual stop, zero skips, one six-hop interval and one private clip with matching byte count and context bounds. |
 
+Run `bash scripts/test-prepare-fixtures.sh` locally or in CI to check that all seven downloads use HTTPS URLs and restrict curl to HTTPS across redirects. The check substitutes curl and FFmpeg and needs no network or audio.
+
 Use a disposable emulator as described in the README. Prepare fixtures only for [noncommercial local tests](DETECTION.md#development-fixtures-only). Install curl, unzip and FFmpeg with the Flite filter. Downloads happen on the host. The emulator can stay in airplane mode.
 
 ```bash

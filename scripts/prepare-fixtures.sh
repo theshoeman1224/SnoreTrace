@@ -12,7 +12,8 @@ convert_pcm() {
 for pair in snore1:1-20545-A-28 snore2:1-27403-A-28 snore3:1-27405-A-28 \
             snore4:1-39937-A-28 cough:1-19111-A-24 breathing:1-18631-A-23 wind:1-137296-A-16; do
     name=${pair%:*}
-    curl -fsSL --retry 3 "$source_url/${pair#*:}.wav" | convert_pcm -i pipe:0
+    curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 "$source_url/${pair#*:}.wav" |
+        convert_pcm -i pipe:0
 done
 name=speech
 convert_pcm -f lavfi -i "flite=text='Please put the blue cup on the kitchen table and turn off the light.':voice=slt,apad"

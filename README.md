@@ -52,7 +52,9 @@ Use the wrapper. First-time dependency downloads require connectivity. Once cach
 
 ## Verification
 
-GitHub Actions builds debug and unsigned release APKs, runs JVM tests, lint, launcher tests and packaged privacy checks on pushes and pull requests. See the [test plan](docs/TEST_PLAN.md) and [results](docs/TEST_RESULTS.md). The full local suite needs `bash scripts/prepare-fixtures.sh` before connected tests. This downloads licensed samples for noncommercial testing only and requires curl and FFmpeg with Flite. Without fixtures, the labeled cases and the positive clip persistence test skip. The bundled model works offline.
+GitHub Actions builds debug and unsigned release APKs and runs JVM tests, lint, launcher tests, an offline fixture download check and packaged privacy checks on pushes and pull requests. See the [test plan](docs/TEST_PLAN.md) and [results](docs/TEST_RESULTS.md).
+
+Run `bash scripts/prepare-fixtures.sh` before the full local connected suite. This requires curl and FFmpeg with Flite. The script downloads licensed samples for noncommercial testing only and requires HTTPS even on redirects. Without fixtures, the labeled cases and the positive clip persistence test skip. The bundled model works offline.
 
 ## Install and test
 

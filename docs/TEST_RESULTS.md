@@ -1,3 +1,11 @@
+# Fixture download security check
+
+2026-12-31 · [SonarQube shell:S6506](https://sonarcloud.io/project/issues?id=theshoeman1224_SnoreTrace&open=AaLKRd9pkNxXfLZ8TGCQ) · PASS locally. Hosted CI, SonarQube rescan and physical tests NOT RUN for this change.
+
+- `bash scripts/test-prepare-fixtures.sh` failed before the fix and passed afterward. A separate loopback test with curl 8.18.0, FFmpeg and synthetic WAV data reproduced seven HTTP requests after HTTPS redirects. With the fix, curl rejected the first downgrade with zero HTTP requests. HTTPS redirects still worked.
+- Ran `bash scripts/prepare-fixtures.sh` in a temporary copy. All 11 outputs matched the existing local fixtures byte for byte. `bash scripts/test-emulator.sh` and `bash scripts/check-privacy.sh` passed.
+- `./gradlew --offline --rerun-tasks :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest` passed with 31/31 JVM tests and two lint version notices. `ANDROID_SERIAL=emulator-5582 ./gradlew --offline :app:connectedDebugAndroidTest` passed 18/18 with zero skips on the disposable API 37 Pixel_9_Pro in airplane mode with host audio disabled.
+
 # M6 verification
 
 2026-12-31 · 0.7.0-rc1 (7) · PASS locally, physical verification NOT RUN. The owner authorized emulator passes for progression through M3–M6. No post-M1 Samsung result is inferred. See [hardware follow-up](SAMSUNG_RC.md).
