@@ -23,6 +23,7 @@ import java.util.UUID
 
 class RecordingTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @org.junit.Before fun setup() = compose.enterJournal()
     private val app get() = compose.activity.application as SnoreTrace
 
     @Test fun permissionGrantRecreationAndBothStopControls() {

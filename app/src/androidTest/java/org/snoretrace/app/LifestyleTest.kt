@@ -9,6 +9,7 @@ import org.snoretrace.app.domain.*
 
 class LifestyleTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    @org.junit.Before fun setup() = ui.enterJournal()
 
     @Test fun weekOfSnapshotsAndComparison() {
         val app = ui.activity.application as SnoreTrace

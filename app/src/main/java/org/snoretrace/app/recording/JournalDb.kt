@@ -38,8 +38,26 @@ val lifestyleMigration = object : Migration(3, 4) {
 
 @Dao
 interface JournalDao {
+    @Insert fun insertAttempt(row: Attempt)
+    @Insert fun insertHit(row: Hit)
+
+    @Query("DELETE FROM sessions WHERE id=:id")
+    fun delete(id: String)
+
+    @Query("DELETE FROM sessions")
+    fun deleteSessions()
+
+    @Query("DELETE FROM preferences")
+    fun resetPreferences()
+
+    @Query("""UPDATE detections SET expired=1,clip_name=NULL,clip_frames=NULL,clip_start=NULL,clip_bytes=NULL
+        WHERE session_id=:id AND clip_name IS NOT NULL""")
+    fun expire(id: String)
+
     @Query("SELECT id FROM sessions WHERE state NOT IN ('Starting','Recording') ORDER BY start_epoch_ms DESC, sequence DESC")
     fun ids(): List<String>
+    @Query("SELECT id FROM sessions WHERE state NOT IN ('Starting','Recording') ORDER BY sequence")
+    fun orderedIds(): List<String>
 
     @Query("SELECT value FROM preferences WHERE `key`=:key")
     fun preference(key: String): String?

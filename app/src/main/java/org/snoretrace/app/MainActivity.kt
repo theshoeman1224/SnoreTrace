@@ -6,6 +6,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import org.snoretrace.app.recording.rememberStorage
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +51,20 @@ private enum class Section(val label: Int, val hint: Int) {
 @Composable
 private fun Journal(app: SnoreTrace) {
     val status by app.status.collectAsState()
+    val privacy by app.privacy.collectAsState()
+    val data = privacy
+    if (data != null && status.error != R.string.storage_error) {
+        if (data.policy == null) {
+            Box(Modifier.safeDrawingPadding()) { Setup(app) }
+            return
+        }
+        if (data.storage.warn) {
+            val dismiss = { app.manage { rememberStorage(data.storage.copy(warn = false)) }; Unit }
+            AlertDialog(onDismissRequest = dismiss, title = { Text("Audio storage increased") },
+                text = { Text("Private clips use ${data.storage.bytes / 1048576} MiB. Review retention in Settings.") },
+                confirmButton = { TextButton(onClick = dismiss) { Text("Got it") } })
+        }
+    }
     var current by rememberSaveable { mutableStateOf(Section.Tonight) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     Scaffold { insets ->
@@ -61,6 +80,7 @@ private fun Journal(app: SnoreTrace) {
                 modifier = Modifier.padding(20.dp),
                 style = MaterialTheme.typography.headlineMedium,
             )
+            if (data?.pendingDeletion == true) Text("Some files could not be removed. Cleanup will retry.")
             PrimaryTabRow(selectedTabIndex = current.ordinal) {
                 Section.entries.forEach { section ->
                     Tab(
@@ -75,7 +95,7 @@ private fun Journal(app: SnoreTrace) {
             } else if (current == Section.Tonight) {
                 Tonight(app, status) { selected = it }
             } else if (current == Section.Settings) {
-                Settings(app)
+                if (!status.loading) Settings(app) else Text("Updating journal…")
             } else {
                 Records(app, current == Section.Trends) { selected = it }
             }

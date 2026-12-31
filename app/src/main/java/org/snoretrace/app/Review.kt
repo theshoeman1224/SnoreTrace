@@ -39,17 +39,28 @@ fun Review(app: SnoreTrace, id: String, back: () -> Unit) {
     }
     var selected by rememberSaveable(id) { mutableStateOf<Long?>(null) }
     val data = night
-    LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    if (data == null && !error) {
+        Text("Loading recording…", Modifier.padding(20.dp))
+        return
+    }
+    LazyColumn(state = list, contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { TextButton(onClick = back) { Text("Back to journal") } }
         if (error) item {
             Text("Could not read or update this recording.", color = MaterialTheme.colorScheme.error)
             TextButton(onClick = { change = {} }) { Text("Reload") }
         }
         if (data == null) {
-            if (!error) item { Text("Loading recording…") }
             return@LazyColumn
         }
         item { Progress(data.session) }
+        item {
+            val status by app.status.collectAsState()
+            var deleting by remember { mutableStateOf(false) }
+            TextButton(onClick = { deleting = true }, enabled = !status.active && !status.loading) { Text("Delete session") }
+            if (deleting) Confirm("Delete recording?", "Permanently delete these statistics, notes and clips.",
+                { deleting = false }) { if (app.manage { dao.delete(id) }) back() }
+        }
         item {
             var editing by remember { mutableStateOf(false) }
             TextButton(enabled = action == null, onClick = { editing = true }) { Text("Edit lifestyle & notes") }

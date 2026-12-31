@@ -1,5 +1,9 @@
 # SnoreTrace test plan
 
+## M5 Data controls
+
+U7 · RetentionTest covers boundaries, policy changes, de-duplication, re-arming and CSV escaping. E9 · PrivacyTest checks real Room and filesystem state, sparse 512 MiB crossing, failed unlink retry, both export formats, invalid and oversized backup rejection, rollback and filtered restore. D8 · On a disposable installation, choose retention, save a short session, export CSV and JSON and back up to local Downloads. Inspect files privately, verify no audio links and notes only in the backup. Cancel restore once. Confirm replacement only on disposable data and check statistics, notes and unavailable audio. Delete the session and check usage. Delete external test files manually.
+
 ## M4 Lifestyle and history
 
 U6 · Run LifestyleTest on JVM for defaults, invalid values, date boundaries, duplicate dates and corrected means. E8 · Run the connected suite with a synthetic seven-day series. Create a custom factor, change defaults, archive and rename, compare two sessions and filter Trends. Expect 10% vs 0%, with Yes averaging (0 + 40 + 60)/3 = 33.33% for three samples. On hardware repeat with personal records, edit a note and check the saved values after reopening.

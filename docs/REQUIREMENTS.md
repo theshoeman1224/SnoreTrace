@@ -1,5 +1,9 @@
 # Requirements
 
+## M5 Data controls
+
+R12 · U7 and E9 verify separate retention and irreversible deletion, real byte warnings at every 512 MiB, non-audio export, bounded backup, validated replacement with consent and no restored playable files. D8 covers the Android document picker.
+
 ## M4 Lifestyle and history
 
 R11 · U6 and E8 cover snapshot defaults, validation, rename and archive, per-session edits, notes, two-session comparison and descriptive trends with unknown values and sample counts. No causal interpretation.

@@ -1,5 +1,11 @@
 # Session model
 
+## M5 Data controls
+
+Retention uses exact 24-hour days from session start, inclusive boundary, zero for unlimited. Default audio 7 days and statistics 365 days. Expiry clears links and marks formerly available clips expired. Session deletion cascades. Measure actual M4A bytes on maintenance, persist current band and unacknowledged crossing. A multi-band jump gives one warning.
+
+CSV repeats session metrics per interval, including excluded rows, with a blank interval for empty sessions. JSON SnoreTrace-statistics-1 groups events by session. Offsets are 16 kHz frames. Neither includes clip references or notes. Optional structured factors exclude text. SnoreTrace-backup-1 adds IDs, defaults, retention, notes and all factors. Backup limit 8 MiB and 400,000 JSON values. Strict parsing validates field names, IDs, units, states, derived totals and ordering before explicit replacement. Preserve insertion order, skip expired sessions, restore no files. A transaction failure rolls back the replacement.
+
 ## M4 Lifestyle and history
 
 Room v4 adds preferences and a JSON array of factors per session. Empty arrays represent legacy recordings. Each factor has a stable ID, label, kind, choices, value and archive flag. Empty values mean unknown. Defaults include nonnegative drinks, position, exercise and nasal strips. Notes allow 4,000 characters. A sample is one usable analysis with positive coverage, even if several start on one date. Group means are unweighted. Ranges count calendar dates including today in recorded local dates. A missing episode contributes zero to longest-span trends.

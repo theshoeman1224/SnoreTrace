@@ -84,6 +84,8 @@ fun Settings(app: SnoreTrace) {
     }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val privacy by app.privacy.collectAsState()
+        privacy?.let { DataControls(app, it) }
         Text("Lifestyle defaults", style = MaterialTheme.typography.titleLarge)
         Text("Changes apply to future recordings only.")
         if (error) Text("Could not load or save factors. Try again.", color = MaterialTheme.colorScheme.error)

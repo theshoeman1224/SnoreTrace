@@ -3,12 +3,14 @@ package org.snoretrace.app.recording
 import android.content.ContentValues
 import android.content.Context
 import org.json.JSONArray
-import org.snoretrace.app.domain.*
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import org.snoretrace.app.domain.Episode
+import org.snoretrace.app.domain.builtIns
+import org.snoretrace.app.domain.sample
+import org.snoretrace.app.domain.Entry
+import org.snoretrace.app.domain.Factor
 import org.snoretrace.app.domain.Night
-
 import org.snoretrace.app.domain.AnalysisResult
 import org.snoretrace.app.domain.CONTEXT
 import org.snoretrace.app.domain.DETECTOR_VERSION
@@ -27,12 +29,12 @@ data class DetectionReport(
 
 class SessionDatabase(
     context: Context, name: String = "capture.db",
-    private val directory: File = File(context.noBackupFilesDir, "clips"),
+    internal val directory: File = File(context.noBackupFilesDir, "clips"),
 ) : AutoCloseable, SessionStore {
     private val clips = Clips(directory)
-    private val room = Room.databaseBuilder(context, JournalDb::class.java, name)
+    internal val room = Room.databaseBuilder(context, JournalDb::class.java, name)
         .addMigrations(legacyMigration(1), legacyMigration(2), lifestyleMigration).build()
-    private val dao get() = room.journal()
+    internal val dao get() = room.journal()
     val readableDatabase get() = room.openHelper.writableDatabase
     private val writableDatabase get() = readableDatabase
     override fun close() = room.close()

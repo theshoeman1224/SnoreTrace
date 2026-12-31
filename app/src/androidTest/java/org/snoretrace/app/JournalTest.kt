@@ -12,6 +12,7 @@ import org.junit.Test
 
 class JournalTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @org.junit.Before fun setup() = compose.enterJournal()
 
     @Test fun opensTonightAndNavigatesBetweenSections() {
         compose.onNodeWithText(compose.activity.getString(R.string.tonight_hint)).assertIsDisplayed()

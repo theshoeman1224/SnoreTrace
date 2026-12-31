@@ -1,6 +1,8 @@
 package org.snoretrace.app
 
 import android.Manifest
+import org.snoretrace.app.recording.Privacy
+import org.snoretrace.app.recording.maintain
 import android.app.Application
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -40,6 +42,8 @@ data class RecorderStatus(
 class SnoreTrace : Application() {
     private val scope = MainScope()
     internal val store by lazy { SessionDatabase(this) }
+    private val privacyState = MutableStateFlow<Privacy?>(null)
+    val privacy = privacyState.asStateFlow()
     private val mutable = MutableStateFlow(RecorderStatus())
     val status = mutable.asStateFlow()
     private var draft: org.snoretrace.app.domain.Entry? = null
@@ -48,23 +52,32 @@ class SnoreTrace : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        runCatching { scheduleCleanup() }
         restore()
     }
 
     fun restore() {
-        if (status.value.loading || end != null) return
+        manage { recover() }
+    }
+
+    fun manage(finished: (Boolean) -> Unit = {}, change: SessionDatabase.() -> Unit): Boolean {
+        if (status.value.loading || end != null) return false
         mutable.value = RecorderStatus(loading = true)
         scope.launch {
-            mutable.value = withContext(Dispatchers.IO) {
+            val result = withContext(Dispatchers.IO) {
                 try {
-                    val session = store.recover()
-                    store.reconcileClips()
+                    store.change()
+                    privacyState.value = store.maintain()
+                    val session = store.latest()
                     RecorderStatus(session, report = session?.let { store.report(it.id) })
                 } catch (_: Exception) {
                     RecorderStatus(error = R.string.storage_error)
                 }
             }
+            mutable.value = result
+            finished(result.error == null)
         }
+        return true
     }
 
     fun refreshReport() {
@@ -78,7 +91,7 @@ class SnoreTrace : Application() {
 
     fun start(minutes: Int, entry: org.snoretrace.app.domain.Entry? = null) {
         val previous = status.value
-        if (previous.loading || previous.active || previous.error == R.string.storage_error) return
+        if (privacy.value?.policy == null || previous.loading || previous.active || previous.error == R.string.storage_error) return
         try {
             if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ||
                 !RecordingService.canNotify(this)
@@ -156,6 +169,7 @@ class SnoreTrace : Application() {
                 end = null
             }
             mutable.value = result
+            if (result.error == null) manage {}
         }
     }
 

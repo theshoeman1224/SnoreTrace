@@ -1,5 +1,9 @@
 # Changelog
 
+## M5 · 0.6.0 · Data controls
+
+Choose retention at setup. **Settings → Retention, export & backup** shows usage, previews expiry, exports statistics and restores metadata. Delete one recording in review or all data in Settings. Playback stays private.
+
 ## M4 · 0.5.0 · Lifestyle and history
 
 Set defaults and add or archive custom factors in **Settings**. Edit **Lifestyle & notes** before Start or in review. **History** opens recordings and compares two sessions. **Trends** groups by factor and filters by value, time range and metric.

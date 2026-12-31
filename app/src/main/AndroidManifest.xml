@@ -15,6 +15,7 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <service android:name=".CleanupJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
         <service
             android:name=".recording.RecordingService"
             android:exported="false"

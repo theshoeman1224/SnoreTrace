@@ -1,3 +1,7 @@
+# M5 verification
+
+M5 · 0.6.0 · PASS · M3 commands on API 37. 31 JVM and 17 connected tests with no skips. Initial E7 recreation timeout after adding a review control. Retained list position through loading and scrolled to the restore action in the regression test. Clean build, lint and privacy checks passed. Emulator picker round trip PASS. Saved a 5 s session to Downloads, preview showed 1 of 1 and History after replacement showed 5 s, zero episodes. D8 on Samsung NOT RUN. CI passed for [M3](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52905007472) and [M4](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52905423065). M5 CI pending push.
+
 # M4 verification
 
 M4 · 0.5.0 · PASS · M3 local commands on the same emulator. 28 JVM and 14 connected tests with fixtures, no skips. Fresh offline build, lint, privacy and launcher checks passed. E8 uses synthetic sessions only. Physical repeat NOT RUN. M4 CI pending push.

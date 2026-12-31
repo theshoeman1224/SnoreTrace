@@ -4,9 +4,9 @@
 
 An offline Android snoring journal in early development. Intended for personal reflection only. It cannot diagnose sleep conditions.
 
-**M4 · 0.5.0 · Lifestyle and history** Set defaults and add or archive custom factors in **Settings**. Edit **Lifestyle & notes** before Start or in review. **History** opens recordings and compares two sessions. **Trends** groups by factor and filters by value, time range and metric. See [local results](docs/TEST_RESULTS.md) and the [Samsung checklist](docs/TEST_PLAN.md). Hardware results after M1 remain unverified.
+**M5 · 0.6.0 · Data controls** Choose retention at setup. **Settings → Retention, export & backup** shows usage, previews expiry, exports statistics and restores metadata. Delete one recording in review or all data in Settings. Playback stays private. See [local results](docs/TEST_RESULTS.md) and the [Samsung checklist](docs/TEST_PLAN.md). Hardware results after M1 remain unverified.
 
-**Before recording**, get permission from everyone nearby. False positives and short context can include speech. Clips and statistics remain until you clear app storage or uninstall, which deletes everything. There is no in-app deletion, automatic expiry or storage warning yet. Check free space before long runs.
+**Before recording**, get permission from everyone nearby. False positives and short context can include speech. Defaults are 7 days of audio and 365 days of statistics. Cleanup is best effort. Deleting statistics also removes clips. Usage warnings appear after recording or maintenance at each additional 512 MiB. Check free space before long runs. Exports omit notes. Backups include notes and defaults, never audio. Restoring replaces local data and removes local clips. Choose a trusted location for unencrypted copies, which may sync externally.
 
 ## Try a recording
 
@@ -61,6 +61,6 @@ adb shell am start -W -n org.snoretrace.app/.MainActivity
 ANDROID_SERIAL=emulator-5580 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-Reinstall after connected tests if needed. Expect Tonight without permission prompts until Start. See [model, runtime and fixture credits](docs/DETECTION.md).
+Reinstall after connected tests if needed. Choose retention on first launch. Expect Tonight without permission prompts until Start. See [model, runtime and fixture credits](docs/DETECTION.md).
 
 See the [roadmap](ROADMAP.md), [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [test plan](docs/TEST_PLAN.md), [results](docs/TEST_RESULTS.md) and [changelog](CHANGELOG.md). Project code uses [Apache 2.0](LICENSE).

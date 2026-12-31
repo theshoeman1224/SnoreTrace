@@ -1,5 +1,9 @@
 # Architecture
 
+## M5 Data controls
+
+Use the Room preferences table for policies and storage bands to coordinate database changes. Application serializes maintenance against starts and runs at startup, after stop and after changes. A [periodic JobScheduler job](https://developer.android.com/reference/android/app/job/JobInfo.Builder#setPeriodic(long)) requests best-effort daily cleanup. Re-register after reboot on next launch. No capture from a job. Commit metadata before unlinking. Retry orphan deletion at maintenance. [System document picker](https://developer.android.com/training/data-storage/shared/documents-files) grants access to a user-selected destination. Unencrypted copies are outside app control.
+
 ## M4 Lifestyle and history
 
 Room stores defaults and each session’s independent factor snapshot. A Tonight override is in memory until Start, leaving Tonight discards it. Save it with the initial checkpoint. History reads one session at a time and keeps summaries. Compose draws labeled proportional bars for one series without a chart dependency. Reopening a tab reads fresh corrected results.

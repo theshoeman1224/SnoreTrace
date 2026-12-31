@@ -9,6 +9,7 @@ import org.snoretrace.app.domain.*
 
 class ReviewTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    @org.junit.Before fun setup() = ui.enterJournal()
 
     @Test fun playCorrectRecreateAndRestore() {
         val app = ui.activity.application as SnoreTrace
@@ -47,6 +48,8 @@ class ReviewTest {
         waitFor("Restore episode")
         assertEquals(2.0, app.store.review(s.id).percent!!, 0.001)
         ui.activityRule.scenario.recreate()
+        ui.waitUntil(5000) { ui.onAllNodesWithText("Loading recording…").fetchSemanticsNodes().isEmpty() }
+        ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Restore episode"))
         waitFor("Restore episode")
         click("Restore episode")
         waitFor("Mark false positive")
