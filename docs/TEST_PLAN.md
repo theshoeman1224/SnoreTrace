@@ -3,6 +3,7 @@
 ## SonarQube follow-up
 
 1. Run `bash scripts/test-prepare-fixtures.sh` with its valid and truncated fixture cases. PrivacyTest exercises absent, removable and blocked uncommitted files, including the warning and a successful maintenance retry.
+2. DetectionStorageTest checks AAC playback and duration, rollback, missing clips and a truncated file. Reconcile twice and verify the detection survives without a file, link or byte count.
 
 ## M6 Release candidate
 
