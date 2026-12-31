@@ -6,6 +6,7 @@
 2. DetectionStorageTest checks AAC playback and duration, rollback, missing clips and a truncated file. Reconcile twice and verify the detection survives without a file, link or byte count.
 3. RecordingTest simulates release failure alone and during a failed checkpoint. Expect a microphone error in the first case and only the last durable checkpoint in the second. Repeat E4 with a one-minute limit.
 4. PrivacyTest writes all three formats with zero and two sessions. Verify headers and insertion order, opt into structured factors, and check notes and text factors survive only in the backup.
+5. In Compose, reject a duplicate label even with different case and extra spaces. Archive and reinstate a factor without changing its ID. Reopen a review after expiry and verify playback is unavailable, then change tabs.
 
 ## M6 Release candidate
 

@@ -111,14 +111,13 @@ private fun Journal(app: SnoreTrace) {
             if (LocalDensity.current.fontScale > 1.1f) {
                 PrimaryScrollableTabRow(current.ordinal, edgePadding = 8.dp, tabs = tabs)
             } else PrimaryTabRow(current.ordinal, tabs = tabs)
-            if (selected != null) {
-                Review(app, selected!!) { selected = null }
-            } else if (current == Section.Tonight) {
-                Tonight(app, status) { selected = it }
-            } else if (current == Section.Settings) {
-                if (!status.loading) Settings(app) else Text("Updating journal…")
-            } else {
-                Records(app, current == Section.Trends) { selected = it }
+            val reviewId = selected
+            when {
+                reviewId != null -> Review(app, reviewId) { selected = null }
+                current == Section.Tonight -> Tonight(app, status) { selected = it }
+                current == Section.Settings && status.loading -> Text("Updating journal…")
+                current == Section.Settings -> Settings(app)
+                else -> Records(app, current == Section.Trends) { selected = it }
             }
         }
     }

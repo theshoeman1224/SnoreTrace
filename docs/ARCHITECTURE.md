@@ -2,6 +2,8 @@
 
 ## M6 Release candidate
 
+The journal routes a selected recording to Review before evaluating the current tab. Review owns selection and pending writes. Episode rows own their playback lifecycle. Settings delegates loading and saving defaults to FactorDefaults, while FactorEditor holds edits until Save.
+
 JournalTheme applies an app-level Material 3 palette, matching system bar contrast and a scalable text hierarchy. At font scales above 1.1, tabs scroll horizontally. Episode rows carry timestamps, relative intensity and span independently of the plotted marks. Trend bars have text values. The decorative landscape represents no measurements. [Release builds](RELEASE.md) use the same model and privacy checks as debug.
 
 ## M5 Data controls

@@ -69,6 +69,22 @@ private fun FactorValue(f: Factor, update: (Factor) -> Unit) {
 
 @Composable
 fun Settings(app: SnoreTrace) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val privacy by app.privacy.collectAsState()
+        val status by app.status.collectAsState()
+        privacy?.let { data ->
+            if (!status.active) Choice("Theme · ${data.appearance}", Appearance.entries, { it.name }) { theme ->
+                app.manage { setAppearance(theme) }
+            }
+            DataControls(app, data)
+        }
+        FactorDefaults(app)
+    }
+}
+
+@Composable
+private fun FactorDefaults(app: SnoreTrace) {
     var factors by remember { mutableStateOf<List<Factor>?>(null) }
     var edit by remember { mutableStateOf<Factor?>(null) }
     var update by remember { mutableStateOf<List<Factor>?>(null) }
@@ -83,60 +99,59 @@ fun Settings(app: SnoreTrace) {
         result.onSuccess { factors = it }
         update = null
     }
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val privacy by app.privacy.collectAsState()
-        val status by app.status.collectAsState()
-        privacy?.let { data ->
-            if (!status.active) Choice("Theme · ${data.appearance}", Appearance.entries, { it.name }) { theme ->
-                app.manage { setAppearance(theme) }
-            }
-            DataControls(app, data)
+    Text("Lifestyle defaults", style = MaterialTheme.typography.titleLarge)
+    Text("Changes apply to future recordings only.")
+    if (error) Text("Could not load or save factors. Try again.", color = MaterialTheme.colorScheme.error)
+    val all = factors ?: return
+    all.forEach { f ->
+        OutlinedButton(onClick = { edit = f }, enabled = update == null) {
+            Text("${f.label} · ${if (f.archived) "Archived" else f.value.ifEmpty { "Unknown" }}")
         }
-        Text("Lifestyle defaults", style = MaterialTheme.typography.titleLarge)
-        Text("Changes apply to future recordings only.")
-        if (error) Text("Could not load or save factors. Try again.", color = MaterialTheme.colorScheme.error)
-        val all = factors ?: return@Column
-        all.forEach { f ->
-            OutlinedButton(onClick = { edit = f }, enabled = update == null) {
-                Text("${f.label} · ${if (f.archived) "Archived" else f.value.ifEmpty { "Unknown" }}")
+    }
+    Button(enabled = all.size < 100 && update == null, onClick = {
+        edit = Factor(UUID.randomUUID().toString(), "", Kind.YesNo)
+    }) { Text("Add factor") }
+    HorizontalDivider(Modifier.padding(vertical = 12.dp))
+    Text("SnoreTrace · 0.7.0-rc1")
+    Text("Personal estimates only. Audio quality, distance and nearby sounds affect results. No sleep or medical assessment.")
+    Text("YAMNet · Google MediaPipe · LiteRT · Apache 2.0", style = MaterialTheme.typography.bodySmall)
+    edit?.let { original ->
+        FactorEditor(original, all, dismiss = { edit = null }) { update = it }
+    }
+}
+
+@Composable
+private fun FactorEditor(
+    original: Factor,
+    all: List<Factor>,
+    dismiss: () -> Unit,
+    save: (List<Factor>) -> Unit,
+) {
+    var f by remember(original) { mutableStateOf(original) }
+    val custom = builtIns.none { it.id == f.id }
+    val fresh = all.none { it.id == f.id }
+    val unique = all.none { it.id != f.id && it.label.equals(f.label.trim(), true) }
+    Editor("Factor default", f.valid() && unique, dismiss, {
+        val saved = f.copy(label = f.label.trim())
+        save(if (fresh) all + saved else all.map { if (it.id == saved.id) saved else it })
+    }) {
+        if (custom) {
+            OutlinedTextField(f.label, { f = f.copy(label = it.take(64)) },
+                label = { Text("Factor name") }, singleLine = true, isError = !unique)
+            if (fresh) Choice("Type · ${f.kind}", Kind.entries, { it.name }) {
+                f = f.copy(kind = it, options = emptyList(), value = "")
             }
-        }
-        Button(enabled = all.size < 100 && update == null, onClick = {
-            edit = Factor(UUID.randomUUID().toString(), "", Kind.YesNo)
-        }) { Text("Add factor") }
-        HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        Text("SnoreTrace · 0.7.0-rc1")
-        Text("Personal estimates only. Audio quality, distance and nearby sounds affect results. No sleep or medical assessment.")
-        Text("YAMNet · Google MediaPipe · LiteRT · Apache 2.0", style = MaterialTheme.typography.bodySmall)
-        edit?.let { original ->
-            var f by remember { mutableStateOf(original) }
-            val custom = builtIns.none { it.id == f.id }
-            val fresh = all.none { it.id == f.id }
-            val unique = all.none { it.id != f.id && it.label.equals(f.label.trim(), true) }
-            Editor("Factor default", f.valid() && unique, { edit = null }, {
-                val saved = f.copy(label = f.label.trim())
-                update = if (fresh) all + saved else all.map { if (it.id == saved.id) saved else it }
-            }) {
-                if (custom) {
-                    OutlinedTextField(f.label, { f = f.copy(label = it.take(64)) },
-                        label = { Text("Factor name") }, singleLine = true, isError = !unique)
-                    if (fresh) Choice("Type · ${f.kind}", Kind.entries, { it.name }) {
-                        f = f.copy(kind = it, options = emptyList(), value = "")
-                    }
-                    if (f.kind == Kind.Choice) {
-                        var options by remember { mutableStateOf(f.options.joinToString(", ")) }
-                        OutlinedTextField(options, {
-                            options = it.take(2000)
-                            f = f.copy(options = options.split(',').map(String::trim), value = "")
-                        }, label = { Text("2–30 unique choices, comma separated") })
-                    }
-                    if (!fresh) TextButton(onClick = { f = f.copy(archived = !f.archived) }) {
-                        Text(if (f.archived) "Reinstate" else "Archive")
-                    }
-                }
-                FactorValue(f) { f = it }
+            if (f.kind == Kind.Choice) {
+                var options by remember { mutableStateOf(f.options.joinToString(", ")) }
+                OutlinedTextField(options, {
+                    options = it.take(2000)
+                    f = f.copy(options = options.split(',').map(String::trim), value = "")
+                }, label = { Text("2–30 unique choices, comma separated") })
+            }
+            if (!fresh) TextButton(onClick = { f = f.copy(archived = !f.archived) }) {
+                Text(if (f.archived) "Reinstate" else "Archive")
             }
         }
+        FactorValue(f) { f = it }
     }
 }

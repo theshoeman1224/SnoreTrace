@@ -28,6 +28,8 @@ If a checkpoint cannot be saved, recording stops. After resolving the storage pr
 - **Settings** manages themes, lifestyle defaults, custom factors and retention. Changes to defaults affect future recordings. Use **Lifestyle & notes** before starting or edit from review. Unsaved and pre-start values can be lost when leaving the screen.
 - **Retention, export & backup** saves statistics as CSV or JSON, with optional structured factors. The separate metadata backup includes notes, text factors, preferences and correction flags. Backups are limited to 8 MiB and subject to [validation limits](docs/DATA_MODEL.md). The picker may offer online providers. Use local storage for offline operation. Deleting a session removes its clips. Cleanup runs on launch, after recording and on a best-effort daily schedule.
 
+Choose a unique name for each custom factor. To stop using one, open its default in Settings, tap **Archive** and save. **Reinstate** makes it available again. Existing recordings keep their original values.
+
 With empty history, CSV contains only the column names and JSON has an empty sessions list. Opting into structured factors still excludes custom free-text values from both exports.
 
 ## Run on Ubuntu Desktop
