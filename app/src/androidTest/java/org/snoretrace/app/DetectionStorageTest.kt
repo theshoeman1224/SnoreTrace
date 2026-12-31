@@ -41,13 +41,44 @@ class DetectionStorageTest {
             db.version = 1
         }
         database().use { db ->
-            assertEquals(2, db.readableDatabase.version)
+            assertEquals(3, db.readableDatabase.version)
             val recovered = db.recover()!!
             assertEquals(EndReason.ProcessLost, recovered.reason)
             assertEquals(16_000L, recovered.frames)
             assertNull(db.report(recovered.id))
             db.save(session)
             assertTrue(db.report(session.id)!!.incomplete)
+        }
+    }
+
+    @Test fun upgradeV2PersistsNotesFlagsAndMissingAudio() {
+        context.openOrCreateDatabase(name, 0, null).use { db ->
+            db.execSQL("""CREATE TABLE sessions (sequence INTEGER PRIMARY KEY, id TEXT UNIQUE,
+                start_epoch_ms INTEGER,last_epoch_ms INTEGER,zone TEXT,limit_minutes INTEGER,
+                elapsed_ms INTEGER,frames INTEGER,state TEXT,reason TEXT,detector TEXT,
+                dropped_frames INTEGER,max_latency_ms INTEGER)""")
+            db.execSQL("""INSERT INTO sessions VALUES(7,'old',1,2,'UTC',15,5000,80000,
+                'Stopped','Manual','yamnet-1/r1',0,12)""")
+            db.execSQL("""CREATE TABLE detections(session_id TEXT REFERENCES sessions(id),
+                start_frame INTEGER,end_frame INTEGER,episode_frame INTEGER,intensity TEXT,
+                clip_name TEXT,clip_start INTEGER,clip_frames INTEGER,clip_bytes INTEGER)""")
+            db.execSQL("INSERT INTO detections VALUES('old',3960,11640,3960,'Light','lost.m4a',0,15600,4)")
+            db.version = 2
+        }
+        database().use { db ->
+            assertEquals("lost.m4a", db.review("old").included.single().clip)
+            db.annotate("old", "synthetic")
+            db.correct("old", 3960, true)
+        }
+        database().use { db ->
+            db.reconcileClips()
+            assertTrue(db.review("old").included.isEmpty())
+            db.correct("old", 3960, false)
+            val night = db.review("old")
+            assertNull(night.included.single().clip)
+            assertEquals("synthetic", night.notes)
+            assertEquals(DETECTOR_VERSION, night.detector)
+            assertEquals(7680L, night.detected)
         }
     }
 
@@ -98,7 +129,7 @@ class DetectionStorageTest {
             val file = directory.listFiles()!!.single()
             assertTrue(file.length() > 0)
             assertEquals(file.length(), report.bytes)
-            db.readableDatabase.rawQuery(
+            db.readableDatabase.query(
                 """SELECT start_frame, end_frame, clip_start, clip_frames, clip_name
                    FROM detections WHERE session_id=?""", arrayOf(session.id)
             ).use { row ->

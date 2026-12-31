@@ -1,0 +1,147 @@
+package org.snoretrace.app
+
+import android.media.MediaPlayer
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.snoretrace.app.domain.*
+import org.snoretrace.app.recording.SessionDatabase
+
+@Composable
+fun Review(app: SnoreTrace, id: String, back: () -> Unit) {
+    BackHandler(onBack = back)
+    var night by remember(id) { mutableStateOf<Night?>(null) }
+    var change by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var error by remember { mutableStateOf(false) }
+    val action = change
+    LaunchedEffect(id, action) {
+        if (action == null && night != null) return@LaunchedEffect
+        val result = withContext(Dispatchers.IO) {
+            runCatching { action?.invoke(); app.store.review(id) }
+        }
+        error = result.isFailure
+        result.onSuccess { night = it }
+        if (action != null) app.refreshReport()
+        change = null
+    }
+    var selected by rememberSaveable(id) { mutableStateOf<Long?>(null) }
+    val data = night
+    LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { TextButton(onClick = back) { Text("Back to journal") } }
+        if (error) item {
+            Text("Could not read or update this recording.", color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = { change = {} }) { Text("Reload") }
+        }
+        if (data == null) {
+            if (!error) item { Text("Loading recording…") }
+            return@LazyColumn
+        }
+        item { Progress(data.session) }
+        if (data.detector == null) item { Text("Recorded before detection was available.") }
+        else {
+            item { Summary(data) }
+            if (data.included.isEmpty()) item { Text("No included episodes") }
+            else item { Timeline(data) }
+            val excluded = data.episodes.filter { it.excluded }
+            for (group in listOf(data.included, excluded)) {
+                if (group === excluded && group.isNotEmpty()) item { Text("Marked as false positives") }
+                items(group, key = { it.start }) { episode ->
+                    val start = episode.start
+                    Column {
+                        OutlinedButton(onClick = { selected = if (selected == start) null else start }) {
+                            Text("${data.session.label(start)} · ${episode.peak} · ${seconds(episode.span)}")
+                        }
+                        if (selected == start) {
+                            Playback(app.store, episode)
+                            Button(enabled = action == null, onClick = {
+                                change = { app.store.correct(id, start, !episode.excluded) }
+                            }) { Text(if (episode.excluded) "Restore episode" else "Mark false positive") }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun Summary(data: Night) {
+    Text("${data.percent.percentage()} of valid capture", style = MaterialTheme.typography.headlineSmall)
+    Text("Estimated snoring ${seconds(data.detected)} · Episodes ${data.included.size}")
+    Text("Longest span ${data.longest?.let(::seconds) ?: "—"}")
+    Text(Intensity.entries.joinToString(" · ") { "$it ${seconds(data.byIntensity[it] ?: 0)}" })
+    if (data.dropped == null) Text("Detection incomplete. Only saved results are shown.")
+    else if (data.dropped > 0) Text("Detector skipped ${seconds(data.dropped)}")
+}
+
+@Composable
+private fun Timeline(data: Night) {
+    val ink = MaterialTheme.colorScheme.primary
+    val axis = MaterialTheme.colorScheme.outline
+    val frames = data.session.elapsedMs.coerceAtLeast(1) * 16
+    Text("Relative intensity · Taller marks are louder")
+    Canvas(Modifier.fillMaxWidth().height(80.dp)) {
+        drawLine(axis, Offset(0f, size.height), Offset(size.width, size.height))
+        data.included.forEach { episode ->
+            episode.hits.forEach { hit ->
+                val x = size.width * hit.start / frames
+                val width = (size.width * (hit.end - hit.start) / frames).coerceAtLeast(2f)
+                val top = size.height * (2 - hit.intensity.ordinal) / 3
+                drawLine(ink, Offset(x + width / 2, top), Offset(x + width / 2, size.height), width)
+            }
+        }
+    }
+    Text("${data.session.label()} → ${data.session.label(frames)}")
+    Text("Select an episode to listen or correct")
+}
+
+@Composable
+private fun Playback(store: SessionDatabase, episode: Episode) {
+    val name = episode.clip
+    if (name == null) {
+        Text(if (episode.expired) "Clip expired" else "Clip unavailable")
+        return
+    }
+    var player by remember { mutableStateOf<MediaPlayer?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    fun stop() {
+        player?.release()
+        player = null
+    }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, name) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_PAUSE) stop() }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer); stop() }
+    }
+    TextButton(onClick = {
+        if (player != null) stop()
+        else try {
+            failed = false
+            val next = MediaPlayer()
+            player = next
+            next.setOnErrorListener { _, _, _ -> failed = true; stop(); true }
+            next.setOnCompletionListener { stop() }
+            next.setOnPreparedListener { if (player === it) it.start() }
+            next.setDataSource(store.clip(name).path)
+            next.prepareAsync()
+        } catch (_: Exception) {
+            failed = true
+            stop()
+        }
+    }) { Text(if (player == null) "Play clip" else "Stop playback") }
+    if (failed) Text("Clip unavailable or damaged")
+}

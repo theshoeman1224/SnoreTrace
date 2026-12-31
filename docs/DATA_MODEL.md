@@ -1,5 +1,9 @@
 # Session model
 
+## M3 Nightly review
+
+Room v3 rebuilds v1/v2 with explicit indices and stable sequence numbers. Notes default empty. Excluded and expired flags default false. Group by session and episode start. Sum the union of included hits in start order, assigning overlaps to the earlier interval. Longest span includes internal misses. Divide by delivered frames capped at elapsed time, including detector skips. Zero coverage or legacy analysis gives no percentage. Show offsets in the original zone. A missing clip leaves the episode intact.
+
 ## M2 storage
 
 Private SQLite `capture.db` version 2 extends the version 1 schema below. Upgrade adds nullable columns and the detections table without rewriting prior results. The foreign key is enabled on open. Keep this schema for the planned Room migration.

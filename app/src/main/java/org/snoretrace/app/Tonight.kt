@@ -45,7 +45,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-fun Tonight(app: SnoreTrace, status: RecorderStatus) {
+fun Tonight(app: SnoreTrace, status: RecorderStatus, review: (String) -> Unit) {
     Column(
         Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -80,6 +80,7 @@ fun Tonight(app: SnoreTrace, status: RecorderStatus) {
         } else {
             Text(stringResource(R.string.tonight_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
             StartControls(app, session?.limitMinutes ?: DEFAULT_MINUTES, status.error)
+            if (session != null) OutlinedButton(onClick = { review(session.id) }) { Text("Review recording") }
         }
     }
 }
@@ -142,7 +143,7 @@ private fun StartControls(app: SnoreTrace, initialMinutes: Int, error: Int?) {
 }
 
 @Composable
-private fun Progress(session: Session) {
+fun Progress(session: Session) {
     val title = when (session.reason) {
         EndReason.Manual -> R.string.manual
         EndReason.Limit -> R.string.limit
@@ -171,7 +172,7 @@ private fun Progress(session: Session) {
 private fun durationLabel(minutes: Int) = if (minutes < 60) stringResource(R.string.minutes, minutes)
     else stringResource(R.string.hours, minutes / 60)
 
-private fun preciseClock(ms: Long) = clock(ms) + String.format(Locale.ROOT, ".%03d", ms % 1000)
+fun preciseClock(ms: Long) = clock(ms) + String.format(Locale.ROOT, ".%03d", ms % 1000)
 
 private fun clock(ms: Long): String {
     val seconds = ms / 1000

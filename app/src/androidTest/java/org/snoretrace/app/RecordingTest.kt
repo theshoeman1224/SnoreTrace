@@ -108,7 +108,7 @@ class RecordingTest {
             }
             SessionDatabase(context, name).use { db ->
                 assertEquals(checkpoint.end(EndReason.ProcessLost), db.recover())
-                db.readableDatabase.rawQuery("SELECT count(*) FROM sessions", null).use {
+                db.readableDatabase.query("SELECT count(*) FROM sessions").use {
                     assertTrue(it.moveToFirst())
                     assertEquals(2, it.getInt(0))
                 }

@@ -39,7 +39,7 @@ data class RecorderStatus(
 /** Process lifetime, independent of Activity recreation. All commands run on the main thread. */
 class SnoreTrace : Application() {
     private val scope = MainScope()
-    private val store by lazy { SessionDatabase(this) }
+    internal val store by lazy { SessionDatabase(this) }
     private val mutable = MutableStateFlow(RecorderStatus())
     val status = mutable.asStateFlow()
     private var pending: Session? = null
@@ -63,6 +63,15 @@ class SnoreTrace : Application() {
                     RecorderStatus(error = R.string.storage_error)
                 }
             }
+        }
+    }
+
+    fun refreshReport() {
+        val session = status.value.session ?: return
+        if (session.active) return
+        scope.launch {
+            val report = withContext(Dispatchers.IO) { runCatching { store.report(session.id) }.getOrNull() }
+            if (status.value.session == session) mutable.value = status.value.copy(report = report)
         }
     }
 

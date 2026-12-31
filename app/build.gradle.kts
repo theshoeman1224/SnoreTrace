@@ -1,4 +1,5 @@
 plugins {
+    alias(libs.plugins.ksp)
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
 }
@@ -11,8 +12,8 @@ android {
         applicationId = "org.snoretrace.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -26,6 +27,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)
     implementation(libs.activity.compose)
@@ -39,3 +42,5 @@ dependencies {
     androidTestImplementation(libs.test.runner)
     androidTestImplementation(libs.espresso.core)
 }
+
+ksp { arg("room.schemaLocation", file("schemas").absolutePath) }

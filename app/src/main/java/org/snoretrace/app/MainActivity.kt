@@ -52,6 +52,7 @@ private enum class Section(val label: Int, val hint: Int) {
 private fun Journal(app: SnoreTrace) {
     val status by app.status.collectAsState()
     var current by rememberSaveable { mutableStateOf(Section.Tonight) }
+    var selected by rememberSaveable { mutableStateOf<String?>(null) }
     Scaffold { insets ->
         Column(Modifier.fillMaxSize().padding(insets)) {
             Text(
@@ -69,13 +70,15 @@ private fun Journal(app: SnoreTrace) {
                 Section.entries.forEach { section ->
                     Tab(
                         selected = current == section,
-                        onClick = { current = section },
+                        onClick = { selected = null; current = section },
                         text = { Text(stringResource(section.label)) },
                     )
                 }
             }
-            if (current == Section.Tonight) {
-                Tonight(app, status)
+            if (selected != null) {
+                Review(app, selected!!) { selected = null }
+            } else if (current == Section.Tonight) {
+                Tonight(app, status) { selected = it }
             } else Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
                 Image(painterResource(R.drawable.ic_moon), null, Modifier.size(64.dp))
                 Text(

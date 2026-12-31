@@ -17,7 +17,7 @@ Only M0 CI1 has an approved exception for runner unavailability. Record a queued
 
 ## M3 checks
 
-**Planned · NOT RUN.** The [M3 exit gate](../ROADMAP.md#m3--nightly-review-corrections-and-playback) covers nightly review, playback and reversible corrections. The M2 hardware exception does not cover M3. Repeat B1, U1–U3, P2, E1–E5 and CI1 alongside the checks below. Keep synthetic records in tests only.
+**Local results in [TEST_RESULTS](TEST_RESULTS.md).** The [M3 exit gate](../ROADMAP.md#m3--nightly-review-corrections-and-playback) covers nightly review, playback and reversible corrections. The M2 hardware exception does not cover M3. Repeat B1, U1–U3, P2, E1–E5 and CI1 alongside the checks below. Keep synthetic records in tests only.
 
 | Check | Procedure and expected result |
 |---|---|

@@ -1,3 +1,16 @@
+# M3 verification
+
+M3 · 0.4.0 · PASS on Ubuntu, JDK 21, disposable Pixel_9_Pro API 37 with airplane mode and host audio disabled. 26 JVM cases and 13 connected cases, zero skips. U4–U5 and E6–E7 include 5% → 2% → 5%, Room upgrades, missing file, player start, damaged media and recreation. Existing tests cover capture, real fixtures and muted playback to completion. D7 NOT RUN on Samsung, assumed for progression per Josh. Hosted CI pending push. E4 and desktop cold boot were not repeated.
+
+Commands for M3 and subsequent local gates, including a fresh copy of tracked and nonignored sources for the first three commands. Connected tests use the working tree with prepared fixtures.
+
+```bash
+./gradlew --offline --rerun-tasks :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+bash scripts/check-privacy.sh
+bash scripts/test-emulator.sh
+ANDROID_SERIAL=emulator-5582 ./gradlew --offline :app:connectedDebugAndroidTest
+```
+
 # M2 verification
 
 **2026-12-30 · 0.3.0 debug (3) · Accepted by exception.** Josh explicitly accepted M2 with [Samsung D5 and D6](TEST_PLAN.md#samsung-m2) unverified. Only an emulator was connected during the acceptance review. M1 D1–D4 used the earlier recording path. There is no hardware evidence here for real microphone detection, noise-related storage growth, battery, heat, memory, latency or coverage with overnight inference. Later device gates remain in force. M3 awaits separate approval.

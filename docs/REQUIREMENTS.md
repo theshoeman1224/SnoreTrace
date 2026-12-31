@@ -1,5 +1,9 @@
 # Requirements
 
+## M3 Nightly review
+
+R10 · U4–U5 and E6–E7 verify interval union, elapsed and captured time, recorded-zone display, reversible whole-episode exclusion, private playback, unavailable clips and durable migration. Repeat D7 on Samsung.
+
 [ROADMAP.md](../ROADMAP.md) defines the product scope and acceptance gates. M1 supersedes the M0 restrictions on recording and local session persistence in F2 and F4.
 
 ## M2 offline detection
@@ -25,7 +29,7 @@ Josh [accepted M2 by exception](TEST_RESULTS.md#m2-verification) on 2026-12-30. 
 | R4 | Save session progress atomically. Preserve earlier attempts, distinguish stop, failure and interruption. Recover only durable progress without starting the microphone. Report storage errors. | U2, E2, E4, D4 |
 | R5 | Release microphone, service and wake lock on stop or error. Verify 15–30 minutes screen off, at least 8 hours charging and a shorter unplugged test on Samsung. Record power, heat and gap observations. | U2, E4, D1–D4 |
 
-See [test procedures](TEST_PLAN.md#m1-checks) and [M1 acceptance](TEST_RESULTS.md#m1-verification). Nightly review, trends and retention controls remain future work.
+See [test procedures](TEST_PLAN.md#m1-checks) and [M1 acceptance](TEST_RESULTS.md#m1-verification). See later increments above.
 
 ## M0 foundation
 

@@ -4,7 +4,7 @@
 
 An offline Android snoring journal in early development. Intended for personal reflection only. It cannot diagnose sleep conditions.
 
-**M2 · 0.3.0 debug** detects suspected snoring offline and saves short private clips. Josh [accepted M2 by exception](docs/TEST_RESULTS.md#m2-verification). Real microphone detection, background noise and overnight performance with inference enabled remain [unverified on Samsung](docs/TEST_PLAN.md#samsung-m2). Playback controls, nightly review and retention settings are future work. History, Trends and Settings remain placeholders.
+**M3 · 0.4.0 · Nightly review** Open **Review recording** after stopping for estimated snoring, intensity and the timeline. Select an episode to play its example, mark a false positive or restore it. Earlier recordings survive the Room upgrade. See [local results](docs/TEST_RESULTS.md) and the [Samsung checklist](docs/TEST_PLAN.md). Hardware results after M1 remain unverified.
 
 **Before recording**, get permission from everyone nearby. False positives and short context can include speech. Clips and statistics remain until you clear app storage or uninstall, which deletes everything. There is no in-app deletion, automatic expiry or storage warning yet. Check free space before long runs.
 
@@ -46,7 +46,7 @@ Use the wrapper. First-time dependency downloads require connectivity. Once cach
 
 ## Verification
 
-GitHub Actions runs the build, JVM tests, lint and packaged privacy check on pushes and pull requests. See the [test plan](docs/TEST_PLAN.md#m2-checks) and [M2 results](docs/TEST_RESULTS.md#m2-verification). The full local suite needs `bash scripts/prepare-fixtures.sh` before connected tests. This downloads licensed samples for noncommercial testing only and requires curl and FFmpeg with Flite. Without fixtures, the labeled cases and the positive clip persistence test skip. The bundled model works offline.
+GitHub Actions runs the build, JVM tests, lint and packaged privacy check on pushes and pull requests. See the [test plan](docs/TEST_PLAN.md) and [results](docs/TEST_RESULTS.md). The full local suite needs `bash scripts/prepare-fixtures.sh` before connected tests. This downloads licensed samples for noncommercial testing only and requires curl and FFmpeg with Flite. Without fixtures, the labeled cases and the positive clip persistence test skip. The bundled model works offline.
 
 ## Install and test
 
@@ -58,7 +58,7 @@ Use a disposable emulator for the connected suite. It grants permissions, starts
 adb devices
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -W -n org.snoretrace.app/.MainActivity
-./gradlew :app:connectedDebugAndroidTest
+ANDROID_SERIAL=emulator-5580 ./gradlew :app:connectedDebugAndroidTest
 ```
 
 Reinstall after connected tests if needed. Expect Tonight without permission prompts until Start. See [model, runtime and fixture credits](docs/DETECTION.md).

@@ -1,5 +1,9 @@
 # Changelog
 
+## M3 · 0.4.0 · Nightly review
+
+Open **Review recording** after stopping for estimated snoring, intensity and the timeline. Select an episode to play its example, mark a false positive or restore it. Earlier recordings survive the Room upgrade.
+
 ## Unreleased — M2 (0.3.0 debug)
 
 - Added offline YAMNet detection and one short, app-private AAC example per suspected episode. Clips can contain speech. There is no playback UI or automatic cleanup yet.

@@ -4,7 +4,7 @@
 **Development agent:** Codex, using the user's selected OpenAI 6.3 Astra model  
 **Initial physical test target:** Samsung device, Android 17 / One UI 9.0 (user-provided)  
 **Design:** Modern, minimalist wellness aesthetic; no medical claims  
-**Status:** M0 and M1 accepted. Josh accepted [M2 by exception](docs/TEST_RESULTS.md#m2-verification) with Samsung D5–D6 unverified. M3 awaits approval.
+**Status:** Through M3 verified locally. Josh authorized progression on emulator passes. [Hardware checks](docs/TEST_PLAN.md) are assumed for progression only and remain unverified. See [evidence](docs/TEST_RESULTS.md).
 
 ## 1. Goal and boundaries
 
@@ -64,7 +64,7 @@ Deliverables:
 
 ### M2 — On-device detection and safe audio event storage
 
-**Accepted by exception (2026-12-30).** [Fixed YAMNet rules and licence review](docs/DETECTION.md), asynchronous inference, compressed examples and SQLite migration are implemented. [Local verification](docs/TEST_RESULTS.md#m2-verification) detected four of five positive cases and flagged none of six negatives. Josh accepted the M2 gate with [Samsung D5–D6](docs/TEST_PLAN.md#samsung-m2) unverified. Real-world usefulness, noise and overnight resource use remain open. The exception applies only to M2 and leaves later device gates in force. M3 has not started.
+**Accepted by exception (2026-12-30).** [Fixed YAMNet rules and licence review](docs/DETECTION.md), asynchronous inference, compressed examples and SQLite migration are implemented. [Local verification](docs/TEST_RESULTS.md#m2-verification) detected four of five positive cases and flagged none of six negatives. Josh accepted the M2 gate with [Samsung D5–D6](docs/TEST_PLAN.md#samsung-m2) unverified. Real-world usefulness, noise and overnight resource use remain open. The exception applies only to M2 and leaves later device gates in force.
 
 **Goal:** A stream of captured audio becomes timestamped suspected-snoring events and private playable clips.
 
@@ -186,7 +186,7 @@ Use brief decision notes in architecture when choices have lasting impact; a sep
 | M0 Foundation | Accepted with temporary CI1 exception | [Results and cold-start regression](docs/TEST_RESULTS.md) |
 | M1 Recording lifecycle | Accepted | [Results including Samsung confirmation](docs/TEST_RESULTS.md#m1-verification) |
 | M2 Detection | Accepted by exception | [Local results and unverified D5–D6](docs/TEST_RESULTS.md#m2-verification) |
-| M3 Nightly review | Not started | — |
+| M3 Nightly review | Local gate passed, hardware assumed | [Evidence](docs/TEST_RESULTS.md) |
 | M4 History/lifestyle | Not started | — |
 | M5 Privacy/data management | Not started | — |
 | M6 Release candidate | Not started | — |
