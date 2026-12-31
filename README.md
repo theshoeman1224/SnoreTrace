@@ -6,6 +6,8 @@ An offline Android snoring journal for personal reflection. It cannot diagnose s
 
 **M6 · 0.7.0-rc1 · Release candidate** System, light and dark themes, larger text support, revised onboarding and timeline labels. The [release guide](docs/RELEASE.md) covers unsigned builds, checks, attribution and personal signing. See [local results](docs/TEST_RESULTS.md) and the [Samsung checklist](docs/SAMSUNG_RC.md). Hardware results after M1 remain unverified.
 
+**[UX Phase 1](docs/UX_PLAN.md) · Unreleased.** The journal rounds durations and percentages on screen. A positive duration under one second appears as “<1 sec”. On Tonight or in Review, tap **Show exact values** for elapsed time, coverage, estimated gap and the start time with its UTC offset. The live timer still shows seconds. Times use the recording's zone and your 12/24-hour setting. Tabs wrap into two rows when the labels need more room. Stored and exported measurements retain their precision.
+
 **Before recording**, get permission from everyone nearby. False positives and short context can include speech. Defaults are 7 days of audio and 365 days of statistics. Cleanup is best effort. Deleting statistics also removes clips. Usage warnings appear after recording or maintenance at each additional 512 MiB. Check free space before long runs. Exports omit notes. Backups include notes and defaults, never audio. Restoring replaces local data and removes local clips. Choose a trusted location for unencrypted copies, which may sync externally.
 
 If a clip cannot be saved, goes missing or changes size, its detection can still appear without playback. SnoreTrace retries cleanup of leftover audio after recording and during idle maintenance. A cleanup warning means files may still be present.
@@ -16,7 +18,7 @@ If a clip cannot be saved, goes missing or changes size, its detection can still
 2. Tap **Start recording** and allow microphone and notifications. The app requires visible recording controls. If blocked, enable both permissions and the Recording controls channel in app settings, then tap Start again.
 3. Leave the app or lock the screen. Use **Stop recording** on Tonight or in the notification, or wait for the selected limit. Dismissing or blocking the notification can interrupt capture.
 4. Check the latest attempt’s outcome, elapsed recording time, sample coverage and estimated gap. After process loss or reboot, reopen the app to see saved progress. Recording never restarts automatically.
-5. After stopping, tap **Review recording** to see detected time and select episodes for playback, correction and undo. Tonight shows suspected episodes, clips saved, bytes, detector skips and processing delay for the latest attempt. Missing clips and incomplete analysis are flagged. Sample coverage counts delivered frames, including silence. The app cannot measure time asleep.
+5. After stopping, tap **Review recording** to see detected time and select episodes for playback, correction and undo. Tonight shows suspected episodes, clips saved, audio size, detector skips and processing delay for the latest attempt. Missing clips and incomplete analysis are flagged. Sample coverage counts delivered frames, including silence. The app cannot measure time asleep.
 
 The [fixed detector](docs/DETECTION.md) keeps one example per episode (up to 4.335 seconds of source audio). Other audio stays transient. The app checkpoints about every ten seconds and on detections. Crashes can lose pending work. System backup is disabled. No login, network permission, telemetry, audio export or whole-night file.
 
@@ -24,9 +26,9 @@ If a checkpoint cannot be saved, recording stops. After resolving the storage pr
 
 ## Review and manage nights
 
-- **History** opens prior recordings. Select Compare for two sessions with usable analysis. **Trends** shows one sample per session and can group by a built-in or custom factor. These descriptions cannot establish causes.
+- **History** opens prior recordings. Select Compare for two recordings with usable analysis. **Trends** shows one sample per recording and can group by a built-in or custom factor. These descriptions cannot establish causes.
 - **Settings** manages themes, lifestyle defaults, custom factors and retention. Changes to defaults affect future recordings. Use **Lifestyle & notes** before starting or edit from review. Unsaved and pre-start values can be lost when leaving the screen.
-- **Retention, export & backup** saves statistics as CSV or JSON, with optional structured factors. The separate metadata backup includes notes, text factors, preferences and correction flags. Backups are limited to 8 MiB and subject to [validation limits](docs/DATA_MODEL.md). The picker may offer online providers. Use local storage for offline operation. Deleting a session removes its clips. Cleanup runs on launch, after recording and on a best-effort daily schedule.
+- **Retention, export & backup** saves statistics as CSV or JSON, with optional structured factors. The separate metadata backup includes notes, text factors, preferences and correction flags. Backups are limited to 8 MiB and subject to [validation limits](docs/DATA_MODEL.md). The picker may offer online providers. Use local storage for offline operation. Deleting a recording removes its clips. Cleanup runs on launch, after recording and on a best-effort daily schedule.
 
 Choose a unique name for each custom factor. To stop using one, open its default in Settings, tap **Archive** and save. **Reinstate** makes it available again. Existing recordings keep their original values.
 

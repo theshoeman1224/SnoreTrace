@@ -183,6 +183,8 @@ Use brief decision notes in architecture when choices have lasting impact; a sep
 
 ## 6. Progress tracking
 
+The [UX redesign plan](docs/UX_PLAN.md) maps the 148 audit items to reviewable phases. Phase 1 implements shared formatting and adaptive navigation. See the [local checks](docs/TEST_RESULTS.md#ux-phase-1). The existing M6 hardware gate remains open.
+
 Post-M6 maintenance follows the [SonarQube verification record](docs/TEST_RESULTS.md#sonarqube-follow-up). The five phases cover cleanup, audio storage, recording, document writing and Compose screens. Room column naming and the Samsung release gate remain unchanged.
 
 | Milestone | Status | Evidence |

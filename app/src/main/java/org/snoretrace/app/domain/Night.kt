@@ -2,8 +2,6 @@ package org.snoretrace.app.domain
 
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 data class Episode(
     val hits: List<Detection>,
@@ -44,7 +42,3 @@ data class Night(
 
 fun Session.timeAt(frame: Long = 0) = Instant.ofEpochMilli(startEpochMs)
     .plusMillis(frame * 1000 / SAMPLE_RATE_HZ).atZone(ZoneId.of(zone))
-
-fun Session.label(frame: Long = 0) = timeAt(frame).format(DateTimeFormatter.ofPattern("MMM d, HH:mm:ss xxx"))
-fun seconds(frames: Long) = String.format(Locale.ROOT, "%.2f s", frames.toDouble() / SAMPLE_RATE_HZ)
-fun Double?.percentage() = this?.let { String.format(Locale.ROOT, "%.2f%%", it) } ?: "Unavailable"

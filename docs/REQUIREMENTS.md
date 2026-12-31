@@ -1,5 +1,9 @@
 # Requirements
 
+## UX Phase 1
+
+R14 · U8 and E11 cover readable durations, shares, storage units, counts and recorded-zone labels. Distinguish missing and zero results from small positive values. Preserve the second-by-second live clock and access to precise coverage, gap and start information. Keep all four destinations visible at large text sizes. Display rounding must leave persisted data, calculations and exported values unchanged.
+
 ## M6 Release candidate
 
 R13 · E10 and CI1 cover offline release packaging, accessible controls, persisted appearance and theme restoration. The [Samsung checklist](SAMSUNG_RC.md) consolidates D1–D8, accessibility and the three-night release gate. Emulator evidence is accepted for development progression. Hardware-only reliability remains unverified.

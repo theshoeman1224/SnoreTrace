@@ -2,6 +2,7 @@ package org.snoretrace.app
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -33,6 +34,16 @@ class JournalTest {
                 "Settings" -> checkLoaded("Lifestyle defaults")
                 else -> checkLoaded(hint)
             }
+        }
+    }
+
+    @Test fun allTabsAreFullyVisibleWithoutScrolling() {
+        val width = compose.onRoot().getUnclippedBoundsInRoot().right
+        for (tab in listOf("Tonight", "History", "Trends", "Settings")) {
+            val node = compose.onNode(hasText(tab) and hasClickAction()).assertIsDisplayed()
+            val bounds = node.getUnclippedBoundsInRoot()
+            assertTrue(tab, bounds.left.value >= 0 && bounds.right <= width)
+            node.performClick().assertIsSelected()
         }
     }
 

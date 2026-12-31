@@ -125,6 +125,31 @@ class PrivacyTest {
         }
     }
 
+    @Test fun compactLabelsLeaveStoredAndExportedPrecisionIntact() {
+        db.save(s)
+        val done = s.recording().copy(elapsedMs = 60_123, frames = 959_999).end(EndReason.Manual)
+        db.save(done)
+        db.saveDetection(done, Detection(0, 15361, 0, Intensity.Light), null)
+        db.finishAnalysis(s.id, AnalysisResult(0, 1, false))
+        val night = db.review(s.id)
+        assertEquals("1 min", elapsedLabel(night.session.elapsedMs))
+        assertEquals("<1 sec", audioLabel(night.detected))
+        assertEquals(60_123L, night.session.elapsedMs)
+        assertEquals(15361L, night.detected)
+        val expected = 100.0 * 15361 / 959999
+        fun export(type: Document) = ByteArrayOutputStream().also {
+            db.writeDocument(it, type)
+        }.toString("UTF-8")
+        val row = JSONObject(export(Document.JSON)).getJSONArray("sessions").getJSONObject(0)
+        assertEquals(60_123L, row.getLong("elapsedMs"))
+        assertEquals(15361L, row.getLong("detectedFrames"))
+        assertEquals(expected, row.getDouble("percent"), 1e-12)
+        val columns = export(Document.CSV).lines()[1].split(',')
+        assertEquals("\"60123\"", columns[2])
+        assertEquals("\"15361\"", columns[8])
+        assertEquals("\"$expected\"", columns[9])
+    }
+
     @Test fun documentsNeverIncludeClipsAndRestoreRollsBack() {
         seed()
         val file = directory.listFiles()!!.single()

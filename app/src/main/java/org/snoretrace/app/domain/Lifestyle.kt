@@ -1,7 +1,6 @@
 package org.snoretrace.app.domain
 
 import java.time.LocalDate
-import java.util.Locale
 
 enum class Kind { YesNo, Choice, Number, Text }
 
@@ -44,15 +43,13 @@ data class Sample(
 ) {
     val date = session.timeAt().toLocalDate()
     fun value(id: String) = factors.find { it.id == id }?.value?.takeIf { it.isNotBlank() }
-    fun summary() = if (!usable) "Analysis unavailable or incomplete"
-        else "${percent.percentage()} · ${seconds(detected)} · $count episodes"
 }
 
 fun Night.sample() = Sample(session, factors, complete, percent, detected, included.size, longest, byIntensity)
 
-enum class Metric(val title: String, val unit: String) {
-    Share("Snoring share", "%"), Duration("Detected", " s"), Episodes("Episodes", ""),
-    Longest("Longest span", " s"), Loud("Loud", " s");
+enum class Metric(val title: String) {
+    Share("Snoring share"), Duration("Detected"), Episodes("Episodes"),
+    Longest("Longest span"), Loud("Loud");
 
     fun number(sample: Sample): Double = when (this) {
         Share -> sample.percent!!
@@ -61,7 +58,6 @@ enum class Metric(val title: String, val unit: String) {
         Longest -> (sample.longest ?: 0).toDouble() / SAMPLE_RATE_HZ
         Loud -> (sample.intensity[Intensity.Loud] ?: 0).toDouble() / SAMPLE_RATE_HZ
     }
-    fun display(number: Double) = String.format(Locale.ROOT, "%.2f", number) + unit
 }
 
 fun List<Sample>.range(today: LocalDate, days: Int?) = filter {

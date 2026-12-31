@@ -13,11 +13,19 @@ import org.snoretrace.app.domain.*
 import org.snoretrace.app.recording.setAppearance
 import java.util.UUID
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> Choice(label: String, options: List<T>, render: (T) -> String, select: (T) -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { menu = true }) { Text(label) }
+        FilledTonalButton(
+            onClick = { menu = true }, shape = MaterialTheme.shapes.medium,
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+        ) {
+            Text(label, Modifier.weight(1f, fill = false))
+            Spacer(Modifier.width(8.dp))
+            ExposedDropdownMenuDefaults.TrailingIcon(expanded = menu)
+        }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             options.forEach { option ->
                 DropdownMenuItem(text = { Text(render(option)) }, onClick = { select(option); menu = false })
@@ -100,8 +108,8 @@ private fun FactorDefaults(app: SnoreTrace) {
         update = null
     }
     Text("Lifestyle defaults", style = MaterialTheme.typography.titleLarge)
-    Text("Changes apply to future recordings only.")
-    if (error) Text("Could not load or save factors. Try again.", color = MaterialTheme.colorScheme.error)
+    Caption("Changes apply to future recordings only.")
+    if (error) JournalWarning("Could not load or save factors. Try again.")
     val all = factors ?: return
     all.forEach { f ->
         OutlinedButton(onClick = { edit = f }, enabled = update == null) {

@@ -1,3 +1,24 @@
+# UX Phase 1
+
+2026-12-31 · R14 / U8 / E11 · JDK 21, Gradle 9.3.1 and a disposable Android 17 API 37 Pixel_9_Pro emulator. Host audio was disabled. The connected suite used airplane mode and the existing local sound fixtures.
+
+```bash
+./gradlew --offline :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest --rerun-tasks
+bash scripts/check-privacy.sh
+ANDROID_SERIAL=emulator-5582 ./gradlew --offline :app:connectedDebugAndroidTest
+adb -s emulator-5582 shell am instrument -w -e class org.snoretrace.app.JournalTest#allTabsAreFullyVisibleWithoutScrolling org.snoretrace.app.test/androidx.test.runner.AndroidJUnitRunner
+ANDROID_SERIAL=emulator-5584 ./gradlew --offline :app:connectedDebugAndroidTest
+git diff --check
+```
+
+- PASS · 39 JVM tests, both debug APKs and the packaged privacy check. Lint had zero errors and two existing Gradle and Kotlin version notices.
+- PASS · Separate tab test at 320 dp width, 200% text and dark appearance. All four destinations were visible in two rows and selectable. At the default Pixel width with 160% text, all four fit in one row.
+- Visual review · A temporary instrumentation fixture populated four synthetic recordings, including an interruption and two starts within one minute. Compared Tonight, History, Trends, Settings and Review with the baseline. A duration of 07:42:22.521 displayed as 7 hr 42 min, a 64 ms gap as “<1 sec” and a 4.48% result as 4.5%. Only colliding list entries needed seconds. Checked 12-hour light and 24-hour dark layouts. Rechecked the compact layout after separating adjacent menu controls. The capture fixture and screenshots are outside the repository.
+- During development, corrected a missing Compose annotation and a test bounds property that prevented compilation. The first full connected run passed 23 of 24 tests. The new CSV assertion expected an unquoted field. Updated the assertion to match the existing quoted numeric fields without changing export behavior.
+- INTERRUPTED · The next run on emulator-5582 passed the corrected CSV test but lost the emulator during ReviewTest. Gradle received only 23 results. Repeated the whole suite on a fresh emulator-5584.
+- PASS · Final run on emulator-5584 completed all 24 connected tests with zero skips, errors or failures, including precision in Room and both export formats, Review, comparison, Trends and navigation. `git diff --check` passed.
+- NOT RUN · Hosted CI and Samsung hardware, including TalkBack and overnight checks. The [physical checklist](SAMSUNG_RC.md) remains open.
+
 # SonarQube follow-up
 
 2026-12-31 · [Cleanup](https://github.com/theshoeman1224/SnoreTrace/pull/6), [audio](https://github.com/theshoeman1224/SnoreTrace/pull/7), [recording](https://github.com/theshoeman1224/SnoreTrace/pull/8) and [documents](https://github.com/theshoeman1224/SnoreTrace/pull/9). SonarQube on main passed after phase 1 at `a71390e` with 23 findings and after phase 2 at `c1f1c6b` with 21. The 14 Room naming findings are outside this cleanup.

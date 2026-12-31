@@ -50,9 +50,9 @@ fun RetentionControls(app: SnoreTrace, current: RetentionPolicy?) {
             }
         }
     }) { Text(if (current == null) "Use these settings" else "Preview changes") }
-    if (failed) Text("Could not check storage. Try again.")
+    if (failed) JournalWarning("Could not check storage. Try again.")
     preview?.let {
-        Confirm("Apply retention?", "Currently due for permanent deletion · ${it.sessions} sessions and ${it.clips} clips. Future cleanup uses these limits.",
+        Confirm("Apply retention?", "Currently due for permanent deletion · ${it.sessions} recordings and ${it.clips} clips. Future cleanup uses these limits.",
             { preview = null }) { preview = null; app.manage { setPolicy(choice) } }
     }
 }
@@ -78,12 +78,12 @@ fun DataControls(app: SnoreTrace, privacy: Privacy) {
     }
     if (status.active) Text("Stop recording before managing data.")
     if (!open || status.active || status.loading) return
-    Text("Audio storage · ${privacy.storage.bytes} bytes")
+    Text("Audio storage · ${storageLabel(privacy.storage.bytes)}")
     RetentionControls(app, privacy.policy)
     Transfers(app)
     var erasing by remember { mutableStateOf(false) }
     TextButton(onClick = { erasing = true }) { Text("Delete all data") }
-    if (erasing) Confirm("Delete everything?", "Permanently remove sessions, clips, notes, defaults and settings on this device.",
+    if (erasing) Confirm("Delete everything?", "Permanently remove recordings, clips, notes, defaults and settings on this device.",
         { erasing = false }) { app.manage { erase() } }
 }
 
@@ -144,7 +144,7 @@ private fun Transfers(app: SnoreTrace) {
             backup.policy.expiry(it.session.startEpochMs, System.currentTimeMillis()) != Expiry.Session
         }
         Confirm("Replace all local data?",
-            "All current recordings, clips and settings will be deleted. Restore $count of ${backup.nights.size} sessions with notes, no audio. Audio · ${days(backup.policy.audio)}. Statistics · ${days(backup.policy.stats)}.",
+            "All current recordings, clips and settings will be deleted. Restore $count of ${backup.nights.size} recordings with notes, no audio. Audio · ${days(backup.policy.audio)}. Statistics · ${days(backup.policy.stats)}.",
             { preview = null }) {
             preview = null
             app.manage { replace(backup, System.currentTimeMillis()) }
