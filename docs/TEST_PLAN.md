@@ -15,6 +15,38 @@ The temporary runner policy ended on 2026-12-30 after [M1 push and PR checks pas
 
 Only M0 CI1 has an approved exception for runner unavailability. Record a queued job as pending and an unavailable run as blocked. Investigate any build or test failure, including a failure reported after a merge. Local tests cannot establish hosted success. Samsung screen-off and overnight checks remain required starting at M1.
 
+## M3 checks
+
+**Planned · NOT RUN.** The [M3 exit gate](../ROADMAP.md#m3--nightly-review-corrections-and-playback) covers nightly review, playback and reversible corrections. The M2 hardware exception does not cover M3. Repeat B1, U1–U3, P2, E1–E5 and CI1 alongside the checks below. Keep synthetic records in tests only.
+
+| Check | Procedure and expected result |
+|---|---|
+| U4 · JVM metrics | Run `:app:testDebugUnitTest`. Check the example below, overlapping intervals, rounding at display time, capture gaps and missed hops within an episode. Count each detected frame once. Exclude clip context and time between hits. Distinguish detected duration from episode span. With zero valid time, percentage is unavailable. With valid time and no accepted events, it is 0%. |
+| U5 · JVM time and corrections | Cross midnight, both daylight saving transitions and a device time zone change. Verify stable elapsed durations, chronological offsets and labels in the recorded zone. Flag, undo and repeat. Confirm the same exclusions apply to summary and trend calculations, including when every event is flagged. |
+| E6 · Room | Run `:app:connectedDebugAndroidTest` on a disposable emulator. Migrate v1 and v2 databases and reopen. Preserve existing sessions, intervals, detector metadata and clip links without inventing analysis for v1. Verify notes and flags survive restart, failed transactions roll back, and stale active sessions recover as interrupted without restarting capture. Reconcile orphan files. Missing or expired clips retain statistics and stay unavailable after undo. |
+| E7 · Compose | Start and stop, open review, inspect recording time, coverage, gaps, intensity and timeline labels. Select an event and play its linked clip. Verify unavailable or expired clips cannot play and decoder failure is recoverable. Flag and restore an event, recreate the Activity and check totals and graph visibility. Cover no events, no audio, all flagged and incomplete sessions. |
+
+### U4 worked example
+
+Use a 60 s recording with 48 s of valid capture and a 12 s gap at the end. Give episode A one light interval from 5.00 to 5.96 s and episode B one loud interval from 20.00 to 21.44 s. Treat ends as exclusive. Use the same records for E6 and E7.
+
+| Action | Estimated snoring | % of valid capture | Episodes | Longest | Default timeline |
+|---|---:|---:|---:|---:|---|
+| Initial | 2.40 s | 5% | 2 | 1.44 s | A and B |
+| Flag B | 0.96 s | 2% | 1 | 0.96 s | A |
+| Also flag A | 0 s | 0% | 0 | No episode | Empty |
+| Restore both | 2.40 s | 5% | 2 | 1.44 s | A and B |
+
+Recording time, valid capture and gap must stay unchanged throughout. Separately, two 480 ms hits separated by one 480 ms miss in the same episode yield 960 ms detected over a 1,440 ms span.
+
+### D7 · Samsung nightly review
+
+1. With everyone nearby consenting, install the M3 app APK using the [USB commands](#samsung-m2). Verify the installed build. Keep the connected suite off this phone. In airplane mode, start a short recording and use the D5 snoring example. Stop and verify the microphone indicator and recording notification clear.
+2. Open the finished session. Record elapsed time, coverage, gaps, estimated snoring duration, percentage, intensity, episode count and longest episode. Select a timeline event and privately play its clip. If no playable event is captured, record the outcome and retry with the known example. Mark playback blocked if still unavailable.
+3. Mark that detection as a false positive. Check that the default timeline hides it and the summary excludes its contribution. Force-stop the app from Android Settings and reopen. Verify the correction persists and recording stays off.
+4. Restore the detection. Check the original metrics, timeline and playback. Force-stop and reopen again. Confirm the restored state persists without duplicate events or automatic recording.
+5. Record the build, device model, Android and One UI versions, expected and observed values before and after correction and undo, playback and restart outcomes, and any blockers in [TEST_RESULTS.md](TEST_RESULTS.md). Omit audio, notes and raw logs. Report each check separately and leave unexecuted steps unverified.
+
 ## M2 checks
 
 Repeat B1, U1–U2, E1–E3 and CI1. Use the M2 privacy expectations below in place of the M1 prohibition on stored audio.
@@ -23,7 +55,7 @@ Repeat B1, U1–U2, E1–E3 and CI1. Use the M2 privacy expectations below in pl
 |---|---|
 | U3 | JVM DetectionTest checks overlap, episode boundaries, amplitude, invalid scores, discontinuities, input ownership, saturation and continuous positives. RecordingTest also covers stops during writes and slow release. |
 | P2 | Run `bash scripts/check-privacy.sh`. Check permission allowlist, backup flags, model checksum, licence files and absence of packaged audio. Review both extraction lists and ensure no raw audio logs, export or full-session file. |
-| E5 | Connected tests exercise actual offline YAMNet, silence, optional labeled cases, v1 migration, private AAC encoding and muted playback, duplicate rollback, unwritable directory, orphan and missing file recovery. |
+| E5 | Connected tests exercise actual offline YAMNet, silence, optional labeled cases, v1 migration, private AAC encoding and muted playback, duplicate rollback, unwritable directory, orphan and missing file recovery. With snore2, save Stop before draining 25 queued blocks. Reopen and reconcile. Expect the manual stop, zero skips, one six-hop interval and one private clip with matching byte count and context bounds. |
 
 Use a disposable emulator as described in the README. Prepare fixtures only for [noncommercial local tests](DETECTION.md#development-fixtures-only). Install curl, unzip and FFmpeg with the Flite filter. Downloads happen on the host. The emulator can stay in airplane mode.
 
@@ -34,11 +66,11 @@ ANDROID_SERIAL=emulator-5580 ./gradlew --offline :app:connectedDebugAndroidTest
 grep -rho 'FIXTURE .*' app/build/outputs/androidTest-results/connected
 ```
 
-Check XML for skips. Without prepared assets, only the labeled test skips. Count a case as positive if at least one interval was accepted. Positives are snore1–4 and mixed. Report misses and false alarms including the exploratory mixed case. Do not draw general accuracy conclusions.
+Check XML for skips. Without prepared assets, `labeledFixtures` and `positiveFixtureDrainsAfterStopAndReopensWithOnePrivateClip` skip. Count a case as positive if at least one interval was accepted. Positives are snore1–4 and mixed. Count snore2 only once even though it also tests persistence. Report misses and false alarms including the exploratory mixed case. Do not draw general accuracy conclusions.
 
 ## Samsung M2
 
-**D5 and D6 require fresh hardware evidence with inference enabled.** Use the USB setup in [steps 1–2](SAMSUNG_M1_TEST.md#1-prepare-the-galaxy). The M1 privacy description no longer applies. On the trusted desktop run the following with one Samsung attached.
+**D5 and D6 remain unverified under the [M2 acceptance exception](TEST_RESULTS.md#m2-verification).** To verify them, use the USB setup in [steps 1–2](SAMSUNG_M1_TEST.md#1-prepare-the-galaxy). The M1 privacy description no longer applies. On the trusted desktop run the following with one Samsung attached.
 
 ```bash
 adb -d install -r app/build/outputs/apk/debug/app-debug.apk

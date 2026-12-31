@@ -5,6 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.snoretrace.app.domain.*
 import org.snoretrace.app.recording.SessionDatabase
@@ -62,6 +63,54 @@ class DetectionStorageTest {
             }
             assertEquals(0, db.report(session.id)!!.episodes)
             assertFalse(directory.exists())
+        }
+    }
+
+    @Test fun positiveFixtureDrainsAfterStopAndReopensWithOnePrivateClip() = runBlocking {
+        val assets = InstrumentationRegistry.getInstrumentation().context.assets
+        assumeTrue("Run bash scripts/prepare-fixtures.sh", !assets.list("sounds").isNullOrEmpty())
+        val pcm = readFixture("snore2.pcm")
+        val stopped = progress.end(EndReason.Manual)
+        database().use { db ->
+            db.save(session)
+            db.save(session.recording())
+            val queue = Analysis { 0 }
+            val block = ShortArray(SAMPLE_RATE_HZ / 5)
+            for (offset in pcm.indices step block.size) {
+                pcm.copyInto(block, 0, offset, offset + block.size)
+                queue.offer(progress, offset.toLong(), block, block.size)
+            }
+            // Pending detections may commit after capture has saved its terminal checkpoint.
+            db.save(stopped)
+            queue.close()
+            YamNet(context).use { model ->
+                db.finishAnalysis(session.id, queue.consume(model::score, db::saveDetection))
+            }
+        }
+        database().use { db ->
+            assertEquals(stopped, db.recover())
+            db.reconcileClips()
+            val report = db.report(session.id)!!
+            assertFalse(report.incomplete)
+            assertEquals(0L, report.droppedFrames)
+            assertEquals(1, report.episodes)
+            assertEquals(1, report.clips)
+            val file = directory.listFiles()!!.single()
+            assertTrue(file.length() > 0)
+            assertEquals(file.length(), report.bytes)
+            db.readableDatabase.rawQuery(
+                """SELECT start_frame, end_frame, clip_start, clip_frames, clip_name
+                   FROM detections WHERE session_id=?""", arrayOf(session.id)
+            ).use { row ->
+                assertTrue(row.moveToFirst())
+                val start = row.getLong(0)
+                val end = row.getLong(1)
+                assertEquals(6L * HOP, end - start)
+                assertEquals(start - CONTEXT, row.getLong(2))
+                assertEquals(end - start + 2 * CONTEXT, row.getLong(3))
+                assertEquals(file.name, row.getString(4))
+                assertFalse(row.moveToNext())
+            }
         }
     }
 

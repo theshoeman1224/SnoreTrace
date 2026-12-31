@@ -13,6 +13,8 @@ M2 supersedes the transient-only audio rule in M1 R3 for bounded examples from a
 | R8 | Persist only bounded suspected examples privately with independent interval metadata. Preserve detections on clip failure. Exclude audio from backup, logs and export. | U3, P2, E5 |
 | R9 | Demonstrate useful real microphone detection in airplane mode and overnight without routine noise flooding storage. Record power, latency, memory, coverage and bytes. | D5, D6 |
 
+Josh [accepted M2 by exception](TEST_RESULTS.md#m2-verification) on 2026-12-30. D5 and D6 remain unverified, including the hardware portions of R6 and R7 and the practical evidence for R9. The release gate still requires physical testing.
+
 ## M1 recording feasibility
 
 | ID | Acceptance | Checks |

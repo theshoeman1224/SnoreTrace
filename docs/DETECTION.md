@@ -23,7 +23,7 @@ Use the standalone [LiteRT CPU Interpreter](https://ai.google.dev/edge/litert/an
 - Save one example per episode, covering the first interval plus 3,960 frames on each side. Source duration 0.975–4.335 s. The AAC encoder may add padding. Even continuous positives produce a single bounded example per uninterrupted episode. Negative windows alone never trigger storage. Context and false positives can contain speech.
 - Relative intensity uses RMS of the interval's central samples divided by 32,768. Light below 0.02, moderate from 0.02 to below 0.10, loud from 0.10. Gain, distance and hardware affect these values. They convey neither sound pressure nor clinical severity. No sensitivity control.
 
-These are initial engineering choices. Recheck against real conditions before accepting M2. Preserve the version on existing sessions if any rule changes.
+These are initial engineering choices. [M2 acceptance by exception](TEST_RESULTS.md#m2-verification) leaves [real microphone and overnight checks](TEST_PLAN.md#samsung-m2) open. Preserve the version on existing sessions if any rule changes.
 
 ## Development fixtures only
 

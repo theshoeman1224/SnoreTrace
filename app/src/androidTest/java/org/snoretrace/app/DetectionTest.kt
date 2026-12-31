@@ -8,6 +8,15 @@ import org.snoretrace.app.recording.YamNet
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
+internal fun readFixture(file: String): ShortArray {
+    val assets = InstrumentationRegistry.getInstrumentation().context.assets
+    val bytes = assets.open("sounds/$file").use { it.readBytes() }
+    val pcm = ShortArray(5 * SAMPLE_RATE_HZ)
+    assertEquals(pcm.size * 2, bytes.size)
+    ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(pcm)
+    return pcm
+}
+
 class DetectionTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
@@ -27,9 +36,7 @@ class DetectionTest {
         assertEquals(11, files.size)
         YamNet(context).use { model ->
             for (file in files.sorted()) {
-                val pcm = ShortArray(80_000)
-                val bytes = assets.open("sounds/$file").use { it.readBytes() }
-                ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(pcm)
+                val pcm = readFixture(file)
                 var peak = 0f
                 var clips = 0
                 var detected = 0L
