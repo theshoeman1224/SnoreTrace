@@ -152,7 +152,7 @@ class SessionDatabase(
                 db.insert("detections", SQLiteDatabase.CONFLICT_ABORT, values)
             }
         } catch (failure: Exception) {
-            file?.delete()
+            file?.let(::discardUncommittedClip)
             throw failure
         }
     }

@@ -7,8 +7,21 @@ import android.media.MediaMuxer
 import android.os.SystemClock
 import org.snoretrace.app.domain.SAMPLE_RATE_HZ
 import java.io.File
+import java.io.IOException
 import java.nio.ByteOrder
+import java.nio.file.Files
 import java.util.UUID
+
+/** An encoder may fail before creating the file. Idle maintenance retries any orphan. */
+internal fun discardUncommittedClip(file: File) {
+    try {
+        Files.deleteIfExists(file.toPath())
+    } catch (_: IOException) {
+        // Leave the unreferenced M4A for reconciliation, which reports persistent failures.
+    } catch (_: SecurityException) {
+        // Cleanup must never mask the original write or transaction failure.
+    }
+}
 
 /** A candidate becomes visible only when its metadata transaction commits. */
 class Clips(private val directory: File) {
@@ -36,7 +49,7 @@ class Clips(private val directory: File) {
             check(file.length() > 0)
             file
         } catch (_: Exception) {
-            file.delete()
+            discardUncommittedClip(file)
             null
         }
     }

@@ -183,6 +183,8 @@ Use brief decision notes in architecture when choices have lasting impact; a sep
 
 ## 6. Progress tracking
 
+Post-M6 maintenance follows the [SonarQube verification record](docs/TEST_RESULTS.md#sonarqube-follow-up). The five phases cover cleanup, audio storage, recording, document writing and Compose screens. Room column naming and the Samsung release gate remain unchanged.
+
 | Milestone | Status | Evidence |
 |---|---|---|
 | M0 Foundation | Accepted with temporary CI1 exception | [Results and cold-start regression](docs/TEST_RESULTS.md) |

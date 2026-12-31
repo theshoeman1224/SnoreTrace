@@ -15,9 +15,13 @@ curl() {
     echo ok >> downloads
 }
 ffmpeg() {
-    truncate -s 160000 "${!#}"
+    truncate -s "${fixture_size:-160000}" "${!#}"
 }
 export -f curl ffmpeg
 bash "$tmp/scripts/prepare-fixtures.sh" > /dev/null
 [[ $(wc -l < "$tmp/downloads") == 7 ]]
+if fixture_size=159999 bash "$tmp/scripts/prepare-fixtures.sh" > /dev/null; then
+    echo "Truncated fixture was accepted" >&2
+    exit 1
+fi
 echo "Fixture download checks passed."

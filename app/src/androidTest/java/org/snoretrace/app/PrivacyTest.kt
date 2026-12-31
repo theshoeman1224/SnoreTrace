@@ -64,10 +64,21 @@ class PrivacyTest {
         db.dao.delete(s.id)
         assertEquals(0L, db.maintain(DAY_MS).storage.band)
         assertFalse(file.exists())
+    }
+
+    @Test fun uncommittedClipCleanupToleratesAbsentFilesAndRetriesFailedDeletes() {
         val orphan = File(directory, "orphan.m4a")
+        discardUncommittedClip(orphan)
+        assertTrue(directory.mkdirs())
+        orphan.writeBytes(byteArrayOf(1))
+        discardUncommittedClip(orphan)
+        assertFalse(orphan.exists())
+        // A nonempty directory simulates an unlink failure even on a privileged emulator.
         orphan.mkdir()
         val child = File(orphan,"child")
         child.createNewFile()
+        discardUncommittedClip(orphan)
+        assertTrue(child.exists())
         assertTrue(db.maintain(DAY_MS).pendingDeletion)
         child.delete()
         assertFalse(db.maintain(DAY_MS).pendingDeletion)

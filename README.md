@@ -8,6 +8,8 @@ An offline Android snoring journal for personal reflection. It cannot diagnose s
 
 **Before recording**, get permission from everyone nearby. False positives and short context can include speech. Defaults are 7 days of audio and 365 days of statistics. Cleanup is best effort. Deleting statistics also removes clips. Usage warnings appear after recording or maintenance at each additional 512 MiB. Check free space before long runs. Exports omit notes. Backups include notes and defaults, never audio. Restoring replaces local data and removes local clips. Choose a trusted location for unencrypted copies, which may sync externally.
 
+If a clip cannot be saved, the detection can still appear without playback. SnoreTrace retries cleanup of leftover audio after recording and during idle maintenance. A cleanup warning means files may still be present.
+
 ## Try a recording
 
 1. On Tonight choose **Stop after** (1, 15 or 30 minutes, or 1, 4, 8, 10 or 12 hours). The first default is 12 hours. A minute is enough to try automatic stop.

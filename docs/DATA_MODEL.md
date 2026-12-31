@@ -1,5 +1,7 @@
 # Session model
 
+An uncommitted clip can be absent if encoding failed before creating it. Encoding failure and transaction rollback both attempt immediate removal. A failed unlink leaves an unreferenced M4A for the next idle reconciliation. This requires no database record or schema change.
+
 ## M6 Release candidate
 
 The v4 preferences table adds theme values System, Light and Dark. Older v1 metadata backups without a theme use System. The stop limit follows the newest surviving attempt. No database version change.

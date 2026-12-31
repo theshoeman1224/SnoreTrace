@@ -7,7 +7,7 @@ mkdir -p "$root"
 source_url=https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio
 convert_pcm() {
     ffmpeg -nostdin -loglevel error -y "$@" -t 5 -ar 16000 -ac 1 -f s16le "$root/$name.pcm"
-    test "$(stat -c%s "$root/$name.pcm")" = 160000
+    [[ $(stat -c%s "$root/$name.pcm") == 160000 ]]
 }
 for pair in snore1:1-20545-A-28 snore2:1-27403-A-28 snore3:1-27405-A-28 \
             snore4:1-39937-A-28 cough:1-19111-A-24 breathing:1-18631-A-23 wind:1-137296-A-16; do
