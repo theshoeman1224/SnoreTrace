@@ -5,6 +5,7 @@ import android.content.Context
 import org.json.JSONArray
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
+import androidx.sqlite.db.SupportSQLiteDatabase
 import org.snoretrace.app.domain.Episode
 import org.snoretrace.app.domain.builtIns
 import org.snoretrace.app.domain.sample
@@ -176,18 +177,25 @@ class SessionDatabase(
         )
     }
 
-    /** Only during recovery, before any producer can create a file. */
+    /** Only while idle, when no producer can create an uncommitted file. */
     fun reconcileClips() {
         val db = writableDatabase
-        if (directory.isDirectory) {
-            Files.newDirectoryStream(directory.toPath(), "*.m4a").use { files ->
-                for (file in files) {
-                    val known = db.query("SELECT 1 FROM detections WHERE clip_name=?",
-                        arrayOf(file.fileName.toString())).use { it.moveToFirst() }
-                    if (!known) Files.deleteIfExists(file)
-                }
+        removeOrphans(db)
+        clearBrokenClipLinks(db)
+    }
+
+    private fun removeOrphans(db: SupportSQLiteDatabase) {
+        if (!directory.isDirectory) return
+        Files.newDirectoryStream(directory.toPath(), "*.m4a").use { files ->
+            for (file in files) {
+                val known = db.query("SELECT 1 FROM detections WHERE clip_name=?",
+                    arrayOf(file.fileName.toString())).use { it.moveToFirst() }
+                if (!known) Files.deleteIfExists(file)
             }
         }
+    }
+
+    private fun clearBrokenClipLinks(db: SupportSQLiteDatabase) {
         // Keep the cursor's result set stable as missing references are cleared.
         db.query("SELECT clip_name,clip_bytes FROM detections ORDER BY rowid").use {
             while (it.moveToNext()) {

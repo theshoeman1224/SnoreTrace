@@ -13,6 +13,8 @@ ANDROID_SERIAL=emulator-5582 ./gradlew --offline :app:connectedDebugAndroidTest
 
 1. Cleanup and fixture validation (S899, S7688) · PASS locally. 31 JVM and 19 connected tests, zero skips. Both APK privacy checks, builds and scripts passed. Lint reported zero errors and two version notices.
 
+2. AAC encoding and clip reconciliation (S3776) · PASS locally. 31 JVM and 20 connected tests, zero skips, including playback and repeated recovery of a truncated clip. Both APK privacy checks, builds and scripts passed. Lint reported zero errors and two version notices.
+
 # Fixture download security check
 
 2026-12-31 · [SonarQube shell:S6506](https://sonarcloud.io/project/issues?id=theshoeman1224_SnoreTrace&open=AaLKRd9pkNxXfLZ8TGCQ) · PASS locally. Hosted CI, SonarQube rescan and physical tests NOT RUN for this change.

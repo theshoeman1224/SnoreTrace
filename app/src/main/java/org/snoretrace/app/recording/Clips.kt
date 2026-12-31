@@ -61,27 +61,13 @@ class Clips(private val directory: File) {
         var wrote = false
         val deadline = SystemClock.elapsedRealtime() + 5_000
         while (SystemClock.elapsedRealtime() < deadline) {
-            if (cursor < pcm.size) {
-                val index = codec.dequeueInputBuffer(5_000)
-                if (index >= 0) {
-                    val buffer = checkNotNull(codec.getInputBuffer(index)).order(ByteOrder.nativeOrder())
-                    val count = minOf(buffer.remaining() / 2, pcm.size - cursor)
-                    buffer.asShortBuffer().put(pcm, cursor, count)
-                    val flags = if (cursor + count == pcm.size) MediaCodec.BUFFER_FLAG_END_OF_STREAM else 0
-                    codec.queueInputBuffer(index, 0, count * 2, cursor * 1_000_000L / SAMPLE_RATE_HZ, flags)
-                    cursor += count
-                }
-            }
+            if (cursor < pcm.size) cursor += queueSamples(codec, pcm, cursor)
             val index = codec.dequeueOutputBuffer(info, 5_000)
             if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                 track = muxer.addTrack(codec.outputFormat)
                 muxer.start()
             } else if (index >= 0) {
-                if (info.size > 0 && info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0) {
-                    muxer.writeSampleData(track, checkNotNull(codec.getOutputBuffer(index)), info)
-                    wrote = true
-                }
-                codec.releaseOutputBuffer(index, false)
+                if (writePacket(codec, muxer, track, index, info)) wrote = true
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) {
                     check(wrote)
                     return
@@ -89,5 +75,28 @@ class Clips(private val directory: File) {
             }
         }
         error("Encoder timeout")
+    }
+
+    private fun queueSamples(codec: MediaCodec, pcm: ShortArray, cursor: Int): Int {
+        val index = codec.dequeueInputBuffer(5_000)
+        if (index < 0) return 0
+        val buffer = checkNotNull(codec.getInputBuffer(index)).order(ByteOrder.nativeOrder()).asShortBuffer()
+        val count = minOf(buffer.remaining(), pcm.size - cursor)
+        buffer.put(pcm, cursor, count)
+        val flags = if (cursor + count == pcm.size) MediaCodec.BUFFER_FLAG_END_OF_STREAM else 0
+        codec.queueInputBuffer(index, 0, count * Short.SIZE_BYTES, cursor * 1_000_000L / SAMPLE_RATE_HZ, flags)
+        return count
+    }
+
+    private fun writePacket(
+        codec: MediaCodec, muxer: MediaMuxer, track: Int, index: Int, info: MediaCodec.BufferInfo,
+    ): Boolean {
+        try {
+            if (info.size <= 0 || info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0) return false
+            muxer.writeSampleData(track, checkNotNull(codec.getOutputBuffer(index)), info)
+            return true
+        } finally {
+            codec.releaseOutputBuffer(index, false)
+        }
     }
 }

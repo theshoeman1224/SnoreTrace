@@ -187,6 +187,23 @@ class DetectionStorageTest {
         }
     }
 
+    @Test fun truncatedClipLosesOnlyItsPlaybackLinkAcrossRepeatedRecovery() {
+        database().use { db ->
+            db.save(session)
+            db.save(progress)
+            db.saveDetection(progress, event, ShortArray(WINDOW))
+            val before = db.review(session.id)
+            val file = db.clip(checkNotNull(before.episodes.single().clip))
+            file.writeBytes(byteArrayOf(0))
+            repeat(2) { db.reconcileClips() }
+            assertFalse(file.exists())
+            val after = db.review(session.id)
+            assertEquals(before.episodes.single().copy(clip = null), after.episodes.single())
+            assertEquals(before.detected, after.detected)
+            assertEquals(0L, db.report(session.id)!!.bytes)
+        }
+    }
+
     @Test fun unwritableClipDirectoryLeavesDetectionAndNoReference() {
         assertTrue(directory.createNewFile())
         database().use { db ->

@@ -28,6 +28,8 @@ One application module, namespace and application ID `org.snoretrace.app`. MainA
 
 ## M2 detection
 
+The AAC loop queues PCM and drains encoded packets under a single deadline. Each dequeued output buffer is released even if the muxer fails. Idle reconciliation first removes orphans, then clears broken links without discarding event data.
+
 ```text
 AudioRecord → transient PCM → trySend → 32-block channel → Detector ↔ YAMNet
      │                                          accepted interval │
