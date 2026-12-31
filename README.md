@@ -2,9 +2,9 @@
 
 [![Android](https://github.com/theshoeman1224/SnoreTrace/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/theshoeman1224/SnoreTrace/actions/workflows/android.yml)
 
-An offline Android snoring journal in early development. Intended for personal reflection only. It cannot diagnose sleep conditions.
+An offline Android snoring journal for personal reflection. It cannot diagnose sleep conditions.
 
-**M5 · 0.6.0 · Data controls** Choose retention at setup. **Settings → Retention, export & backup** shows usage, previews expiry, exports statistics and restores metadata. Delete one recording in review or all data in Settings. Playback stays private. See [local results](docs/TEST_RESULTS.md) and the [Samsung checklist](docs/TEST_PLAN.md). Hardware results after M1 remain unverified.
+**M6 · 0.7.0-rc1 · Release candidate** System, light and dark themes, larger text support, revised onboarding and timeline labels. The [release guide](docs/RELEASE.md) covers unsigned builds, checks, attribution and personal signing. See [local results](docs/TEST_RESULTS.md) and the [Samsung checklist](docs/SAMSUNG_RC.md). Hardware results after M1 remain unverified.
 
 **Before recording**, get permission from everyone nearby. False positives and short context can include speech. Defaults are 7 days of audio and 365 days of statistics. Cleanup is best effort. Deleting statistics also removes clips. Usage warnings appear after recording or maintenance at each additional 512 MiB. Check free space before long runs. Exports omit notes. Backups include notes and defaults, never audio. Restoring replaces local data and removes local clips. Choose a trusted location for unencrypted copies, which may sync externally.
 
@@ -14,9 +14,15 @@ An offline Android snoring journal in early development. Intended for personal r
 2. Tap **Start recording** and allow microphone and notifications. The app requires visible recording controls. If blocked, enable both permissions and the Recording controls channel in app settings, then tap Start again.
 3. Leave the app or lock the screen. Use **Stop recording** on Tonight or in the notification, or wait for the selected limit. Dismissing or blocking the notification can interrupt capture.
 4. Check the latest attempt’s outcome, elapsed recording time, sample coverage and estimated gap. After process loss or reboot, reopen the app to see saved progress. Recording never restarts automatically.
-5. After stopping, tap **Review recording** to see detected time and select episodes for playback, correction and undo. Tonight shows suspected episodes, clips saved, bytes, detector skips and processing delay for the latest M2 attempt. Missing clips and incomplete analysis are flagged. Sample coverage counts delivered frames, including silence. The app cannot measure time asleep.
+5. After stopping, tap **Review recording** to see detected time and select episodes for playback, correction and undo. Tonight shows suspected episodes, clips saved, bytes, detector skips and processing delay for the latest attempt. Missing clips and incomplete analysis are flagged. Sample coverage counts delivered frames, including silence. The app cannot measure time asleep.
 
 The [fixed detector](docs/DETECTION.md) keeps one example per episode (up to 4.335 seconds of source audio). Other audio stays transient. The app checkpoints about every ten seconds and on detections. Crashes can lose pending work. System backup is disabled. No login, network permission, telemetry, audio export or whole-night file.
+
+## Review and manage nights
+
+- **History** opens prior recordings. Select Compare for two sessions with usable analysis. **Trends** shows one sample per session and can group by a built-in or custom factor. These descriptions cannot establish causes.
+- **Settings** manages themes, lifestyle defaults, custom factors and retention. Changes to defaults affect future recordings. Use **Lifestyle & notes** before starting or edit from review. Unsaved and pre-start values can be lost when leaving the screen.
+- **Retention, export & backup** saves statistics as CSV or JSON, with optional structured factors. The separate metadata backup includes notes, text factors, preferences and correction flags. Backups are limited to 8 MiB and subject to [validation limits](docs/DATA_MODEL.md). The picker may offer online providers. Use local storage for offline operation. Deleting a session removes its clips. Cleanup runs on launch, after recording and on a best-effort daily schedule.
 
 ## Run on Ubuntu Desktop
 
@@ -46,18 +52,18 @@ Use the wrapper. First-time dependency downloads require connectivity. Once cach
 
 ## Verification
 
-GitHub Actions runs the build, JVM tests, lint and packaged privacy check on pushes and pull requests. See the [test plan](docs/TEST_PLAN.md) and [results](docs/TEST_RESULTS.md). The full local suite needs `bash scripts/prepare-fixtures.sh` before connected tests. This downloads licensed samples for noncommercial testing only and requires curl and FFmpeg with Flite. Without fixtures, the labeled cases and the positive clip persistence test skip. The bundled model works offline.
+GitHub Actions builds debug and unsigned release APKs, runs JVM tests, lint, launcher tests and packaged privacy checks on pushes and pull requests. See the [test plan](docs/TEST_PLAN.md) and [results](docs/TEST_RESULTS.md). The full local suite needs `bash scripts/prepare-fixtures.sh` before connected tests. This downloads licensed samples for noncommercial testing only and requires curl and FFmpeg with Flite. Without fixtures, the labeled cases and the positive clip persistence test skip. The bundled model works offline.
 
 ## Install and test
 
-For the physical phone, follow the [Samsung M2 checklist](docs/TEST_PLAN.md#samsung-m2). Install only the app APK.
+For the physical phone, follow the [Samsung RC checklist](docs/SAMSUNG_RC.md). Install only the app APK.
 
 Use a disposable emulator for the connected suite. It grants permissions, starts the microphone briefly and can uninstall the debug app. The desktop launcher disables host audio. Only API 37 has been exercised. API 26 is the configured minimum.
 
 ```bash
 adb devices
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -W -n org.snoretrace.app/.MainActivity
+adb -s emulator-5580 install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s emulator-5580 shell am start -W -n org.snoretrace.app/.MainActivity
 ANDROID_SERIAL=emulator-5580 ./gradlew :app:connectedDebugAndroidTest
 ```
 

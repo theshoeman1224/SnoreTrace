@@ -3,7 +3,7 @@ package org.snoretrace.app.recording
 import org.snoretrace.app.domain.*
 import java.nio.file.Files
 
-data class Privacy(val policy: RetentionPolicy?, val storage: Storage, val pendingDeletion: Boolean)
+data class Privacy(val policy: RetentionPolicy?, val storage: Storage, val pendingDeletion: Boolean, val appearance: Appearance)
 data class Preview(val sessions: Int, val clips: Int)
 
 fun SessionDatabase.policy() = dao.preference("retention")?.split(",")?.let {
@@ -55,5 +55,8 @@ fun SessionDatabase.maintain(now: Long = System.currentTimeMillis()): Privacy {
         ?: Storage()
     val storage = previous.measured(bytes)
     if (storage != previous) rememberStorage(storage)
-    return Privacy(p, storage, pending)
+    return Privacy(p, storage, pending, appearance())
 }
+
+fun SessionDatabase.appearance() = dao.preference("theme")?.let(Appearance::valueOf) ?: Appearance.System
+fun SessionDatabase.setAppearance(theme: Appearance) = dao.put(Preference("theme", theme.name))

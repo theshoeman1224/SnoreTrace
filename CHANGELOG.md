@@ -1,5 +1,9 @@
 # Changelog
 
+## M6 · 0.7.0-rc1 · Release candidate
+
+System, light and dark themes, larger text support, revised onboarding and timeline labels. The [release guide](docs/RELEASE.md) covers unsigned builds, checks, attribution and personal signing.
+
 ## M5 · 0.6.0 · Data controls
 
 Choose retention at setup. **Settings → Retention, export & backup** shows usage, previews expiry, exports statistics and restores metadata. Delete one recording in review or all data in Settings. Playback stays private.

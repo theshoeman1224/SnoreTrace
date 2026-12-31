@@ -5,3 +5,14 @@ MediaPipe, Google. Unmodified. Licensed under the Apache License, Version 2.0.
 LiteRT, Google AI Edge, licensed under the Apache License, Version 2.0.
 https://github.com/google-ai-edge/LiteRT
 See Apache-2.0.txt.
+
+AndroidX (including Activity, Compose, Lifecycle, Room and SQLite), Android Open Source Project
+https://android.googlesource.com/platform/frameworks/support/
+Kotlin, kotlinx.coroutines and annotations, JetBrains
+https://github.com/JetBrains/kotlin
+https://github.com/Kotlin/kotlinx.coroutines
+Guava ListenableFuture, Google
+https://github.com/google/guava
+JSpecify annotations, JSpecify contributors
+https://github.com/jspecify/jspecify
+These libraries use the Apache License, Version 2.0. See Apache-2.0.txt.

@@ -27,6 +27,7 @@ class PrivacyTest {
 
     private fun seed() {
         db.setPolicy(RetentionPolicy())
+        db.setAppearance(Appearance.Dark)
         db.save(s)
         val done = s.recording().copy(frames = 80000, elapsedMs = 5000).end(EndReason.Manual)
         db.save(done)
@@ -101,6 +102,7 @@ class PrivacyTest {
         db.maintain(DAY_MS)
         assertFalse(file.exists())
         assertEquals(backup.nights.single(), db.review(s.id))
+        assertEquals(Appearance.Dark, db.appearance())
         db.replace(backup, DAY_MS * 366)
         assertTrue(db.history().isEmpty())
     }

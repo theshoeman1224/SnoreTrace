@@ -9,6 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -23,7 +25,7 @@ fun Confirm(title: String, detail: String, cancel: () -> Unit, accept: () -> Uni
         confirmButton = { Button(onClick = accept) { Text("Confirm") } })
 }
 
-private fun days(d: Int) = if (d == 0) "No limit" else "$d days"
+private fun days(d: Int) = if (d == 0) "No limit" else if (d == 1) "1 day" else "$d days"
 
 @Composable
 fun RetentionControls(app: SnoreTrace, current: RetentionPolicy?) {
@@ -60,6 +62,7 @@ fun Setup(app: SnoreTrace) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("SnoreTrace", style = MaterialTheme.typography.headlineLarge)
+        Moonrise()
         Text("Your private recording journal. Get consent from everyone nearby. Suspected snoring clips can include speech.")
         Text("Recording starts only when you tap Start and grant permissions. Snoring estimates can be wrong and cannot diagnose sleep conditions.")
         RetentionControls(app, null)
@@ -122,7 +125,8 @@ private fun Transfers(app: SnoreTrace) {
     Text("Save a copy", style = MaterialTheme.typography.titleLarge)
     Text("No audio. Choose a trusted destination. Providers may sync files. Copies are unencrypted and outside app deletion controls.")
     Row {
-        Checkbox(share, onCheckedChange = { share = it }, enabled = !busy)
+        Checkbox(share, onCheckedChange = { share = it }, enabled = !busy,
+                modifier = Modifier.semantics { contentDescription = "Include structured factors in exports" })
         Text("Include structured factors in exports. Notes and text factors stay out.")
     }
     Document.entries.forEach { type ->

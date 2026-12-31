@@ -29,3 +29,5 @@ fun csvRow(values: List<Any?>) = values.joinToString(",") {
     val safe = if (it is String && text.trimStart().firstOrNull() in listOf('=', '+', '-', '@')) "'$text" else text
     "\"" + safe.replace("\"", "\"\"") + "\""
 } + "\r\n"
+
+enum class Appearance { System, Light, Dark }

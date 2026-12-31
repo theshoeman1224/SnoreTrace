@@ -1,5 +1,9 @@
 # SnoreTrace test plan
 
+## M6 Release candidate
+
+E10 · Repeat the [local gate](TEST_RESULTS.md#m3-verification) and [release commands](RELEASE.md). Run both with populated and fresh disposable installations. Check setup and Tonight visually, verify theme selection through recreation and repeat at large system font scale. The [hardware checklist](SAMSUNG_RC.md) supersedes all historical build numbers and pending hardware procedures below.
+
 ## M5 Data controls
 
 U7 · RetentionTest covers boundaries, policy changes, de-duplication, re-arming and CSV escaping. E9 · PrivacyTest checks real Room and filesystem state, sparse 512 MiB crossing, failed unlink retry, both export formats, invalid and oversized backup rejection, rollback and filtered restore. D8 · On a disposable installation, choose retention, save a short session, export CSV and JSON and back up to local Downloads. Inspect files privately, verify no audio links and notes only in the backup. Cancel restore once. Confirm replacement only on disposable data and check statistics, notes and unavailable audio. Delete the session and check usage. Delete external test files manually.
@@ -86,7 +90,7 @@ adb -d shell am start -W -n org.snoretrace.app/.MainActivity
 adb -d shell dumpsys package org.snoretrace.app | grep versionName
 ```
 
-Expect 0.3.0. Keep normal battery settings. Everyone nearby must agree to recording. Private examples may contain speech. No in-app deletion yet. Skip connected tests on this phone.
+For current checks use 0.7.0-rc1. Keep normal battery settings. Everyone nearby must agree to recording. Private examples may contain speech. Skip connected tests on this phone.
 
 1. **D5 · Airplane mode.** Disable Wi-Fi and cellular data, select 1 min on Tonight and start. With ordinary fan noise only, expect no repeated detections. Repeat separately with a known snoring example near the microphone. For example, after preparing fixtures, play `ffplay -nodisp -autoexit -f s16le -ar 16000 -ch_layout mono -i app/build/test-fixtures/sounds/snore2.pcm` on the desktop at conversational volume a few times, spaced apart. Expect suspected episodes and saved clips on the positive run. Verify timer, notification, microphone indicator and release at stop.
 2. **D6 · Overnight.** Check free space and battery, choose 8 hr, charge and lock for ≥8 hours. Allow automatic stop. Note ordinary background noise, heat, battery, interruptions and storage change. Compare process memory early and late using `adb -d shell dumpsys meminfo org.snoretrace.app | grep 'TOTAL PSS'` on a trusted desktop with USB charging and Stay awake off. Keep the screen locked. Report any missing readings.
@@ -134,7 +138,7 @@ adb -d shell am start -W -n org.snoretrace.app/.MainActivity
 3. **D3 · Unplugged.** Disconnect charging and USB. Choose 15 min, start, lock for 5–10 minutes and stop on Tonight. Check the same release and coverage conditions as D1.
 4. **D4 · Interruptions.** Use separate runs of at least 20 seconds each. Force stop from Android app settings, revoke microphone permission during capture, and restart the phone during capture. Before relaunch confirm no recording resumes. Reopen and check Interrupted with confirmed progress only. Also test disabling mic access with the system toggle if available. Expect a visible failure or interruption and no continued recording. Restore permissions and confirm a new run requires Start.
 
-Record each result **before the next attempt**. Only the latest is visible. Return model and OS versions once, then a line per run with test ID, app version, power source, selected limit, observed duration, displayed elapsed/coverage/gap, stop reason, release checks, start/end battery %, noticeable heat or thermal warnings, storage change and interruptions. Note any unavailable observations. No audio, personal details or raw logs are needed.
+Record each result **before the next attempt**. Previous attempts are also available in History. Return model and OS versions once, then a line per run with test ID, app version, power source, selected limit, observed duration, displayed elapsed/coverage/gap, stop reason, release checks, start/end battery %, noticeable heat or thermal warnings, storage change and interruptions. Note any unavailable observations. No audio, personal details or raw logs are needed.
 
 ## M0 checks
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 aapt="$ANDROID_HOME/build-tools/36.0.0/aapt2"
-apk=app/build/outputs/apk/debug/app-debug.apk
+apk=${1:-app/build/outputs/apk/debug/app-debug.apk}
 permissions=$("$aapt" dump permissions "$apk")
 manifest=$("$aapt" dump xmltree "$apk" --file AndroidManifest.xml)
 echo "$permissions"

@@ -1,14 +1,23 @@
+# M6 verification
+
+2026-12-31 · 0.7.0-rc1 (7) · PASS locally, physical verification NOT RUN. The owner authorized emulator passes for progression through M3–M6. No post-M1 Samsung result is inferred. See [hardware follow-up](SAMSUNG_RC.md).
+
+- Ran the [M3 command set](#m3-verification) plus `./gradlew --offline :app:assembleRelease` and `bash scripts/check-privacy.sh app/build/outputs/apk/release/app-release-unsigned.apk` in the checkout and a fresh source copy. PASS for 31 JVM tests, lint, debug, test and unsigned release APKs, packaged checks and launcher tests. Working tree debug lint had zero errors and four dependency update notices. No new runtime permission. Checked manifest, extraction rules, metadata serialization and production logging.
+- E1, E2, E5–E10 PASS. First run with an existing session exposed two navigation tests that assumed empty history. Matched expectations to the actual disposable database and waited for asynchronous loading. Repeated the full connected suite on populated and clean API 37 installations with 18/18 passed on each, no skips. Includes theme recreation, legacy migration paths and real model fixtures.
+- E4 partial PASS. With airplane mode enabled and host audio disabled, granted both permissions on emulator-5582, selected 1 min, started and sent KEYCODE_SLEEP after about four seconds. Woke after 64 seconds. Stopped at limit, 60.000 s elapsed, 59.936 s coverage, 0.064 s estimated gap, zero detector skips, 6 ms peak delay and zero clips. Short aggregate shortfall is compatible with read polling, cause unconfirmed. Visually checked setup, Tonight and system dark mode at font scale 1.6. No overnight or physical conclusions.
+- `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` and POM review found 114 Apache license declarations and one inherited Guava license. Retained model, LiteRT and dependency notices. Signing, publication, TalkBack, desktop launcher cold boot and physical checks were not run. [M5 hosted PASS](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52906172429). [M6 hosted status](https://github.com/theshoeman1224/SnoreTrace/actions/workflows/android.yml?query=branch%3Amain) is separate from local evidence.
+
 # M5 verification
 
-M5 · 0.6.0 · PASS · M3 commands on API 37. 31 JVM and 17 connected tests with no skips. Initial E7 recreation timeout after adding a review control. Retained list position through loading and scrolled to the restore action in the regression test. Clean build, lint and privacy checks passed. Emulator picker round trip PASS. Saved a 5 s session to Downloads, preview showed 1 of 1 and History after replacement showed 5 s, zero episodes. D8 on Samsung NOT RUN. CI passed for [M3](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52905007472) and [M4](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52905423065). M5 CI pending push.
+2026-12-31 · 0.6.0 · PASS · M3 commands on API 37. 31 JVM and 17 connected tests with no skips. Initial E7 recreation timeout after adding a review control. Retained list position through loading and scrolled to the restore action in the regression test. Clean build, lint and privacy checks passed. Emulator picker round trip PASS. Saved a 5 s session to Downloads, preview showed 1 of 1 and History after replacement showed 5 s, zero episodes. D8 on Samsung NOT RUN. CI passed for [M3](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52905007472) and [M4](https://github.com/theshoeman1224/SnoreTrace/actions/runs/52905423065).
 
 # M4 verification
 
-M4 · 0.5.0 · PASS · M3 local commands on the same emulator. 28 JVM and 14 connected tests with fixtures, no skips. Fresh offline build, lint, privacy and launcher checks passed. E8 uses synthetic sessions only. Physical repeat NOT RUN. M4 CI pending push.
+2026-12-31 · 0.5.0 · PASS · M3 local commands on the same emulator. 28 JVM and 14 connected tests with fixtures, no skips. Fresh offline build, lint, privacy and launcher checks passed. E8 uses synthetic sessions only. Physical repeat NOT RUN.
 
 # M3 verification
 
-M3 · 0.4.0 · PASS on Ubuntu, JDK 21, disposable Pixel_9_Pro API 37 with airplane mode and host audio disabled. 26 JVM cases and 13 connected cases, zero skips. U4–U5 and E6–E7 include 5% → 2% → 5%, Room upgrades, missing file, player start, damaged media and recreation. Existing tests cover capture, real fixtures and muted playback to completion. D7 NOT RUN on Samsung, assumed for progression per Josh. Hosted CI pending push. E4 and desktop cold boot were not repeated.
+2026-12-30 · 0.4.0 · PASS on Ubuntu, JDK 21, disposable Pixel_9_Pro API 37 with airplane mode and host audio disabled. 26 JVM cases and 13 connected cases, zero skips. U4–U5 and E6–E7 include 5% → 2% → 5%, Room upgrades, missing file, player start, damaged media and recreation. Existing tests cover capture, real fixtures and muted playback to completion. D7 NOT RUN on Samsung, assumed for progression per Josh. E4 and desktop cold boot were not repeated.
 
 Commands for M3 and subsequent local gates, including a fresh copy of tracked and nonignored sources for the first three commands. Connected tests use the working tree with prepared fixtures.
 
@@ -21,7 +30,7 @@ ANDROID_SERIAL=emulator-5582 ./gradlew --offline :app:connectedDebugAndroidTest
 
 # M2 verification
 
-**2026-12-30 · 0.3.0 debug (3) · Accepted by exception.** Josh explicitly accepted M2 with [Samsung D5 and D6](TEST_PLAN.md#samsung-m2) unverified. Only an emulator was connected during the acceptance review. M1 D1–D4 used the earlier recording path. There is no hardware evidence here for real microphone detection, noise-related storage growth, battery, heat, memory, latency or coverage with overnight inference. Later device gates remain in force. M3 awaits separate approval.
+**2026-12-30 · 0.3.0 debug (3) · Accepted by exception.** Josh explicitly accepted M2 with [Samsung D5 and D6](TEST_PLAN.md#samsung-m2) unverified. Only an emulator was connected during the acceptance review. M1 D1–D4 used the earlier recording path. There is no hardware evidence here for real microphone detection, noise-related storage growth, battery, heat, memory, latency or coverage with overnight inference. Later device gates remain in force.
 
 ### M2 acceptance review
 

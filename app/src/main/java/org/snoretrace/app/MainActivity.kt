@@ -4,7 +4,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.graphics.luminance
+import org.snoretrace.app.domain.Appearance
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.Image
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -18,8 +28,7 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,17 +44,24 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-            MaterialTheme(colorScheme = colors) { Journal(application as SnoreTrace) }
+            val app = application as SnoreTrace
+            val privacy by app.privacy.collectAsState()
+            JournalTheme(privacy?.appearance ?: Appearance.System) {
+                val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
+                SideEffect {
+                    WindowCompat.getInsetsController(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = light
+                        isAppearanceLightNavigationBars = light
+                    }
+                }
+                Journal(app)
+            }
         }
     }
 }
 
-private enum class Section(val label: Int, val hint: Int) {
-    Tonight(R.string.tonight, R.string.tonight_hint),
-    History(R.string.history, R.string.history_hint),
-    Trends(R.string.trends, R.string.trends_hint),
-    Settings(R.string.settings, R.string.settings_hint),
+private enum class Section(val label: Int) {
+    Tonight(R.string.tonight), History(R.string.history), Trends(R.string.trends), Settings(R.string.settings),
 }
 
 @Composable
@@ -69,19 +85,21 @@ private fun Journal(app: SnoreTrace) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     Scaffold { insets ->
         Column(Modifier.fillMaxSize().padding(insets)) {
-            Text(
-                stringResource(
+            Row(Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Image(painterResource(R.drawable.ic_moon), null, Modifier.size(34.dp))
+                Text(stringResource(
                     when {
                         status.stopping -> R.string.stopping
                         status.active && current != Section.Tonight -> R.string.notice_title
                         else -> R.string.app_name
                     }
                 ),
-                modifier = Modifier.padding(20.dp),
-                style = MaterialTheme.typography.headlineMedium,
-            )
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+            }
             if (data?.pendingDeletion == true) Text("Some files could not be removed. Cleanup will retry.")
-            PrimaryTabRow(selectedTabIndex = current.ordinal) {
+            val tabs: @Composable () -> Unit = {
                 Section.entries.forEach { section ->
                     Tab(
                         selected = current == section,
@@ -90,6 +108,9 @@ private fun Journal(app: SnoreTrace) {
                     )
                 }
             }
+            if (LocalDensity.current.fontScale > 1.1f) {
+                PrimaryScrollableTabRow(current.ordinal, edgePadding = 8.dp, tabs = tabs)
+            } else PrimaryTabRow(current.ordinal, tabs = tabs)
             if (selected != null) {
                 Review(app, selected!!) { selected = null }
             } else if (current == Section.Tonight) {

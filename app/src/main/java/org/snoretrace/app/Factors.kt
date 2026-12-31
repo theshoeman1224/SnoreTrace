@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.snoretrace.app.domain.*
+import org.snoretrace.app.recording.setAppearance
 import java.util.UUID
 
 @Composable
@@ -85,7 +86,13 @@ fun Settings(app: SnoreTrace) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val privacy by app.privacy.collectAsState()
-        privacy?.let { DataControls(app, it) }
+        val status by app.status.collectAsState()
+        privacy?.let { data ->
+            if (!status.active) Choice("Theme · ${data.appearance}", Appearance.entries, { it.name }) { theme ->
+                app.manage { setAppearance(theme) }
+            }
+            DataControls(app, data)
+        }
         Text("Lifestyle defaults", style = MaterialTheme.typography.titleLarge)
         Text("Changes apply to future recordings only.")
         if (error) Text("Could not load or save factors. Try again.", color = MaterialTheme.colorScheme.error)
@@ -98,6 +105,10 @@ fun Settings(app: SnoreTrace) {
         Button(enabled = all.size < 100 && update == null, onClick = {
             edit = Factor(UUID.randomUUID().toString(), "", Kind.YesNo)
         }) { Text("Add factor") }
+        HorizontalDivider(Modifier.padding(vertical = 12.dp))
+        Text("SnoreTrace · 0.7.0-rc1")
+        Text("Personal estimates only. Audio quality, distance and nearby sounds affect results. No sleep or medical assessment.")
+        Text("YAMNet · Google MediaPipe · LiteRT · Apache 2.0", style = MaterialTheme.typography.bodySmall)
         edit?.let { original ->
             var f by remember { mutableStateOf(original) }
             val custom = builtIns.none { it.id == f.id }

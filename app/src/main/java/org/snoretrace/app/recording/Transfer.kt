@@ -59,7 +59,7 @@ fun SessionDatabase.writeDocument(output: OutputStream, type: Document, shareFac
         val header = JSONObject().put("format", if (backup) FORMAT else "SnoreTrace-statistics-1")
         if (backup) {
             val p = checkNotNull(policy())
-            header.put("audioDays", p.audio).put("statsDays", p.stats).put("defaults", encodeFactors(defaults()))
+            header.put("theme", appearance().name).put("audioDays", p.audio).put("statsDays", p.stats).put("defaults", encodeFactors(defaults()))
         }
         emit(header.toString().dropLast(1) + ",\"sessions\":[")
     }
@@ -80,7 +80,7 @@ fun SessionDatabase.writeDocument(output: OutputStream, type: Document, shareFac
     }
 }
 
-data class Backup(val policy: RetentionPolicy, val defaults: List<Factor>, val nights: List<Night>)
+data class Backup(val policy: RetentionPolicy, val defaults: List<Factor>, val nights: List<Night>, val theme: Appearance)
 
 private fun InputStream.boundedText(): String {
     val out = ByteArrayOutputStream()
@@ -193,19 +193,21 @@ fun readBackup(input: InputStream): Backup {
         require(it.peek() == JsonToken.END_DOCUMENT)
         result
     }
-    root.fields("format","audioDays","statsDays","defaults","sessions")
+    root.fields("theme","format","audioDays","statsDays","defaults","sessions")
     require(root.string("format") == FORMAT)
     val defaults = root.factors("defaults")
     require(defaults.take(4).map { it.id } == builtIns.map { it.id })
     val rows = root.getJSONArray("sessions")
     val nights = List(rows.length()) { rows.getJSONObject(it).night() }
     require(nights.distinctBy { it.session.id }.size == nights.size)
-    return Backup(RetentionPolicy(root.days("audioDays"), root.days("statsDays")), defaults, nights)
+    return Backup(RetentionPolicy(root.days("audioDays"), root.days("statsDays")), defaults, nights,
+        if (root.has("theme")) Appearance.valueOf(root.string("theme")) else Appearance.System)
 }
 
 fun SessionDatabase.replace(backup: Backup, now: Long) = room.runInTransaction {
     erase()
     setPolicy(backup.policy)
+    setAppearance(backup.theme)
     setDefaults(backup.defaults)
     for (n in backup.nights) {
         val s = n.session

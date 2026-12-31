@@ -1,5 +1,9 @@
 # Requirements
 
+## M6 Release candidate
+
+R13 · E10 and CI1 cover offline release packaging, accessible controls, persisted appearance and theme restoration. The [Samsung checklist](SAMSUNG_RC.md) consolidates D1–D8, accessibility and the three-night release gate. Emulator evidence is accepted for development progression. Hardware-only reliability remains unverified.
+
 ## M5 Data controls
 
 R12 · U7 and E9 verify separate retention and irreversible deletion, real byte warnings at every 512 MiB, non-audio export, bounded backup, validated replacement with consent and no restored playable files. D8 covers the Android document picker.

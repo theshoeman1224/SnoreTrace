@@ -10,6 +10,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -111,7 +113,9 @@ private fun Timeline(data: Night) {
     val axis = MaterialTheme.colorScheme.outline
     val frames = data.session.elapsedMs.coerceAtLeast(1) * 16
     Text("Relative intensity · Taller marks are louder")
-    Canvas(Modifier.fillMaxWidth().height(80.dp)) {
+    Canvas(Modifier.fillMaxWidth().height(80.dp).semantics {
+        contentDescription = "Timeline of ${data.included.size} episodes. Times and intensities follow."
+    }) {
         drawLine(axis, Offset(0f, size.height), Offset(size.width, size.height))
         data.included.forEach { episode ->
             episode.hits.forEach { hit ->

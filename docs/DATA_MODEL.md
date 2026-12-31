@@ -1,5 +1,9 @@
 # Session model
 
+## M6 Release candidate
+
+The v4 preferences table adds theme values System, Light and Dark. Older v1 metadata backups without a theme use System. The stop limit follows the newest surviving attempt. No database version change.
+
 ## M5 Data controls
 
 Retention uses exact 24-hour days from session start, inclusive boundary, zero for unlimited. Default audio 7 days and statistics 365 days. Expiry clears links and marks formerly available clips expired. Session deletion cascades. Measure actual M4A bytes on maintenance, persist current band and unacknowledged crossing. A multi-band jump gives one warning.
@@ -16,7 +20,7 @@ Room v3 rebuilds v1/v2 with explicit indices and stable sequence numbers. Notes 
 
 ## M2 storage
 
-Private SQLite `capture.db` version 2 extends the version 1 schema below. Upgrade adds nullable columns and the detections table without rewriting prior results. The foreign key is enabled on open. Keep this schema for the planned Room migration.
+Private SQLite `capture.db` version 2 extends the version 1 schema below. Upgrade adds nullable columns and the detections table without rewriting prior results. The foreign key is enabled on open. Room v3 migrates this historical schema.
 
 | Field | Semantics |
 |---|---|
@@ -29,7 +33,7 @@ Private SQLite `capture.db` version 2 extends the version 1 schema below. Upgrad
 
 Offsets use 16,000 frames per second from worker start. The running sample index advances even for dropped blocks. At an empty native read, if an additional shortfall exceeds 250 ms, advance the next offset by that shortfall. Discontinuous offsets reset overlap and grouping. This estimates gap location. Device buffering, small gaps and clock drift limit precision. For display add offset time to start_epoch_ms in the saved zone. Sum disjoint interval lengths only. Neither context nor intervening misses count.
 
-Write the encoded file before committing its name. Insert metadata and conditionally advance active progress in one SQLite transaction. A failed transaction attempts file deletion. On recovery remove unreferenced M4As and clear missing or size-mismatched references without deleting detections. A same-size damaged clip may still be undecodable. A crash can discard uncommitted intervals or leave an incomplete analysis. The latest report counts distinct episodes and surviving examples. There is no expiry or export.
+Write the encoded file before committing its name. Insert metadata and conditionally advance active progress in one SQLite transaction. A failed transaction attempts file deletion. On recovery remove unreferenced M4As and clear missing or size-mismatched references without deleting detections. A same-size damaged clip may still be undecodable. A crash can discard uncommitted intervals or leave an incomplete analysis. The latest report counts distinct episodes and surviving examples. Expiry and export arrived in M5.
 
 ## M1 baseline
 

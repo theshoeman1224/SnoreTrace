@@ -11,6 +11,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.LaunchedEffect
+import org.snoretrace.app.domain.Entry
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -60,7 +66,10 @@ fun Tonight(app: SnoreTrace, status: RecorderStatus, review: (String) -> Unit) {
             return
         }
         val session = status.session
-        if (session != null) Progress(session)
+        if (session == null) {
+            Moonrise()
+            Text("Ready for tonight?", style = MaterialTheme.typography.headlineMedium)
+        } else Progress(session)
         status.report?.let { report ->
             Text(stringResource(R.string.detections, report.episodes, report.clips, report.bytes))
             if (report.clips < report.episodes) Text(stringResource(R.string.missing_clip))
@@ -72,15 +81,18 @@ fun Tonight(app: SnoreTrace, status: RecorderStatus, review: (String) -> Unit) {
             Button(
                 onClick = { app.stop(session.id) },
                 enabled = !status.stopping,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             ) {
                 Text(stringResource(if (status.stopping) R.string.stopping else R.string.stop))
             }
             Text(stringResource(R.string.auto_stop, durationLabel(session.limitMinutes)))
         } else {
+            if (session != null) {
+                OutlinedButton(onClick = { review(session.id) }) { Text("Review recording") }
+                HorizontalDivider()
+            }
             Text(stringResource(R.string.tonight_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
             StartControls(app, session?.limitMinutes ?: DEFAULT_MINUTES, status.error)
-            if (session != null) OutlinedButton(onClick = { review(session.id) }) { Text("Review recording") }
         }
     }
 }
@@ -88,12 +100,12 @@ fun Tonight(app: SnoreTrace, status: RecorderStatus, review: (String) -> Unit) {
 @Composable
 private fun StartControls(app: SnoreTrace, initialMinutes: Int, error: Int?) {
     val context = LocalContext.current
-    var entry by remember { mutableStateOf<org.snoretrace.app.domain.Entry?>(null) }
-    var defaults by remember { mutableStateOf<org.snoretrace.app.domain.Entry?>(null) }
+    var entry by remember { mutableStateOf<Entry?>(null) }
+    var defaults by remember { mutableStateOf<Entry?>(null) }
     var editing by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        defaults = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { org.snoretrace.app.domain.Entry(app.store.defaults()).snapshot() }.getOrNull()
+    LaunchedEffect(Unit) {
+        defaults = withContext(Dispatchers.IO) {
+            runCatching { Entry(app.store.defaults()).snapshot() }.getOrNull()
         }
     }
     defaults?.let { initial ->
@@ -141,7 +153,7 @@ private fun StartControls(app: SnoreTrace, initialMinutes: Int, error: Int?) {
             }
         },
         enabled = !requesting,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) { Text(stringResource(R.string.start)) }
     if (denied || error != null) {
         Text(stringResource(error ?: R.string.permission_error), color = MaterialTheme.colorScheme.error)
@@ -174,6 +186,7 @@ fun Progress(session: Session) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
             Text(clock(session.elapsedMs), style = MaterialTheme.typography.displaySmall)
+            Text("Recorded time", style = MaterialTheme.typography.labelLarge)
             Text(stringResource(R.string.started, start))
             Text(stringResource(R.string.coverage, preciseClock(session.coveredMs), preciseClock(session.gapMs)))
         }
