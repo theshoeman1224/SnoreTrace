@@ -77,15 +77,15 @@ class LifestyleTest {
             click("History")
             waitFor("Compare two recordings")
             repeat(2) { ui.onAllNodesWithText("Compare")[0].performScrollTo().performClick() }
-            waitFor("10.00% vs 0.00%")
+            waitFor("10% vs 0%")
             click("Trends")
             waitFor("Group by factor")
             click("Group by factor")
             click("Routine")
-            waitFor("Yes · n=3 · mean 33.33%")
+            waitFor("Yes · n=3 · mean 33.3%")
             click("All values")
             click("Yes")
-            waitFor("Sessions · 3")
+            waitFor("Recordings · 3")
         } finally {
             app.store.setDefaults(defaults)
             sessions.forEach { app.store.readableDatabase.execSQL("DELETE FROM sessions WHERE id=?", arrayOf(it.id)) }

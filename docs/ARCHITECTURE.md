@@ -4,7 +4,9 @@
 
 The journal routes a selected recording to Review before evaluating the current tab. Review owns selection and pending writes. Episode rows own their playback lifecycle. Settings delegates loading and saving defaults to FactorDefaults, while FactorEditor holds edits until Save.
 
-JournalTheme applies an app-level Material 3 palette, matching system bar contrast and a scalable text hierarchy. At font scales above 1.1, tabs scroll horizontally. Episode rows carry timestamps, relative intensity and span independently of the plotted marks. Trend bars have text values. The decorative landscape represents no measurements. [Release builds](RELEASE.md) use the same model and privacy checks as debug.
+JournalTheme applies an app-level Material 3 palette, matching system bar contrast and a scalable text hierarchy. JournalTabs measures the widest label at the current font scale and uses two rows when a single row would crowd the labels. Episode rows carry timestamps, relative intensity and span independently of the plotted marks. Trend bars have text values. The decorative landscape represents no measurements. [Release builds](RELEASE.md) use the same model and privacy checks as debug.
+
+UX Phase 1 moves display formatting into `JournalFormat.kt`. The UI passes the device clock preference to JournalClock. History and Trends disambiguate start times against the entire list before filtering. Formatting happens after aggregation. Room, comparison calculations, clip timing, retention and the document writer continue to use the original quantities.
 
 ## M5 Data controls
 

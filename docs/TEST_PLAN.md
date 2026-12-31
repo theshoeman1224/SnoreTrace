@@ -1,5 +1,11 @@
 # SnoreTrace test plan
 
+## UX Phase 1
+
+- U8 · Run JournalFormatTest and NightTest. Check rounding around seconds, minutes and hours, unavailable and near-zero shares, individual and average episode counts, storage units, duplicate start times, midnight, year boundaries and both daylight saving transitions. Compare Review, History and Trends using the same frame counts.
+- E11 · Run the connected suite. Check tab visibility and selection, elapsed time and coverage in both display modes, comparison and group labels, and raw Room, CSV and JSON values. Repeat JournalTest.allTabsAreFullyVisibleWithoutScrolling on a 320 dp wide disposable emulator at 200% text size.
+- Compare synthetic short, overnight and interrupted recordings before and after, including two starts within a minute. Inspect light and dark appearances and both clock preferences. On Samsung, repeat the navigation and timing checks with enlarged text and TalkBack. Use **Show exact values** on Tonight for the [hardware checklist](SAMSUNG_RC.md).
+
 ## SonarQube follow-up
 
 1. Run `bash scripts/test-prepare-fixtures.sh` with its valid and truncated fixture cases. PrivacyTest exercises absent, removable and blocked uncommitted files, including the warning and a successful maintenance retry.
@@ -18,7 +24,7 @@ U7 · RetentionTest covers boundaries, policy changes, de-duplication, re-arming
 
 ## M4 Lifestyle and history
 
-U6 · Run LifestyleTest on JVM for defaults, invalid values, date boundaries, duplicate dates and corrected means. E8 · Run the connected suite with a synthetic seven-day series. Create a custom factor, change defaults, archive and rename, compare two sessions and filter Trends. Expect 10% vs 0%, with Yes averaging (0 + 40 + 60)/3 = 33.33% for three samples. On hardware repeat with personal records, edit a note and check the saved values after reopening.
+U6 · Run LifestyleTest on JVM for defaults, invalid values, date boundaries, duplicate dates and corrected means. E8 · Run the connected suite with a synthetic seven-day series. Create a custom factor, change defaults, archive and rename, compare two sessions and filter Trends. Expect 10% vs 0%, with Yes averaging (0 + 40 + 60)/3, displayed as 33.3% for three samples. On hardware repeat with personal records, edit a note and check the saved values after reopening.
 
 Use the [Ubuntu setup and commands](../README.md). Keep automated checks on disposable test targets. Never collect private audio or submit unredacted device logs.
 

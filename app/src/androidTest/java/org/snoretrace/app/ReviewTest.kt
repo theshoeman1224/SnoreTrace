@@ -31,14 +31,21 @@ class ReviewTest {
         }
         fun open() {
             click("Review recording")
-            waitFor("5.00% of valid")
+            waitFor("5% of valid")
         }
         fun select(loud: Boolean) {
             val matcher = hasText(if (loud) "· Loud ·" else "· Light ·", substring = true)
             ui.onNode(hasScrollToIndexAction()).performScrollToNode(matcher)
             ui.onNode(matcher).performClick()
         }
+        waitFor("1 min")
+        click("Show exact values")
+        waitFor("00:00:48.000")
+        waitFor("00:00:12.000")
+        click("Show rounded values")
+        waitFor("Estimated gap 12 sec")
         open()
+        waitFor("Estimated snoring 2 sec")
         select(false)
         ui.onNodeWithText("Clip unavailable").assertExists()
         select(true)

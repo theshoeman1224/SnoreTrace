@@ -1,16 +1,20 @@
 package org.snoretrace.app
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -41,12 +45,32 @@ fun JournalTheme(appearance: Appearance, content: @Composable () -> Unit) {
     val base = Typography()
     val type = base.copy(
         headlineMedium = base.headlineMedium.copy(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium),
-        displaySmall = base.displaySmall.copy(fontFeatureSettings = "tnum"),
+        headlineSmall = base.headlineSmall.copy(fontFamily = FontFamily.Serif),
+        displaySmall = base.displaySmall.copy(fontFeatureSettings = "tnum", fontWeight = FontWeight.Medium),
+        labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+        bodyMedium = base.bodyMedium.copy(fontFeatureSettings = "tnum"),
         titleLarge = base.titleLarge.copy(fontWeight = FontWeight.Medium),
     )
     MaterialTheme(colorScheme = if (night) dark else light, typography = type) {
         Surface(Modifier.fillMaxSize(), content = content)
     }
+}
+
+@Composable
+fun journalClock(): JournalClock {
+    val locale = LocalConfiguration.current.locales[0]
+    val use24Hour = DateFormat.is24HourFormat(LocalContext.current)
+    return remember(locale, use24Hour) { JournalClock(use24Hour, locale) }
+}
+
+@Composable
+fun Caption(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+fun JournalWarning(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
 }
 
 /** Decorative night landscape. No measured values. */

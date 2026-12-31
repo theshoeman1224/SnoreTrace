@@ -49,13 +49,16 @@ fun Review(app: SnoreTrace, id: String, back: () -> Unit) {
     LazyColumn(state = list, contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { TextButton(onClick = back) { Text("Back to journal") } }
         if (error) item {
-            Text("Could not read or update this recording.", color = MaterialTheme.colorScheme.error)
+            JournalWarning("Could not read or update this recording.")
             TextButton(onClick = { change = {} }) { Text("Reload") }
         }
         if (data == null) {
             return@LazyColumn
         }
-        item { Progress(data.session) }
+        item {
+            var exact by rememberSaveable(id) { mutableStateOf(false) }
+            Progress(data.session, exact) { exact = !exact }
+        }
         item { DeleteSession(app, id, back) }
         item {
             EditLifestyle(data, enabled = action == null) { entry ->
@@ -89,7 +92,7 @@ fun Review(app: SnoreTrace, id: String, back: () -> Unit) {
 private fun DeleteSession(app: SnoreTrace, id: String, back: () -> Unit) {
     val status by app.status.collectAsState()
     var deleting by remember { mutableStateOf(false) }
-    TextButton(onClick = { deleting = true }, enabled = !status.active && !status.loading) { Text("Delete session") }
+    TextButton(onClick = { deleting = true }, enabled = !status.active && !status.loading) { Text("Delete recording") }
     if (deleting) Confirm("Delete recording?", "Permanently delete these statistics, notes and clips.",
         { deleting = false }) { if (app.manage { dao.delete(id) }) back() }
 }
@@ -113,7 +116,7 @@ private fun EpisodeRow(
 ) {
     Column {
         OutlinedButton(onClick = toggle) {
-            Text("${session.label(episode.start)} · ${episode.peak} · ${seconds(episode.span)}")
+            Text("${journalClock().event(session, episode.start)} · ${episode.peak} · ${audioLabel(episode.span)}")
         }
         if (selected) {
             Playback(store, episode)
@@ -126,12 +129,12 @@ private fun EpisodeRow(
 
 @Composable
 fun Summary(data: Night) {
-    Text("${data.percent.percentage()} of valid capture", style = MaterialTheme.typography.headlineSmall)
-    Text("Estimated snoring ${seconds(data.detected)} · Episodes ${data.included.size}")
-    Text("Longest span ${data.longest?.let(::seconds) ?: "—"}")
-    Text(Intensity.entries.joinToString(" · ") { "$it ${seconds(data.byIntensity[it] ?: 0)}" })
-    if (data.dropped == null) Text("Detection incomplete. Only saved results are shown.")
-    else if (data.dropped > 0) Text("Detector skipped ${seconds(data.dropped)}")
+    Text("${data.percent.percentage()} of valid capture", style = MaterialTheme.typography.titleLarge)
+    Text("Estimated snoring ${audioLabel(data.detected)} · Episodes ${data.included.size}")
+    Caption("Longest span ${data.longest?.let(::audioLabel) ?: "—"}")
+    Caption(Intensity.entries.joinToString(" · ") { "$it ${audioLabel(data.byIntensity[it] ?: 0)}" })
+    if (data.dropped == null) JournalWarning("Detection incomplete. Only saved results are shown.")
+    else if (data.dropped > 0) JournalWarning("Detector skipped ${audioLabel(data.dropped)}")
 }
 
 @Composable
@@ -153,8 +156,8 @@ private fun Timeline(data: Night) {
             }
         }
     }
-    Text("${data.session.label()} → ${data.session.label(frames)}")
-    Text("Select an episode to listen or correct")
+    Caption(journalClock().range(data.session))
+    Caption("Select an episode to listen or correct")
 }
 
 @Composable

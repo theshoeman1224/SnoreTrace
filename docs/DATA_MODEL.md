@@ -18,7 +18,7 @@ Room v4 adds preferences and a JSON array of factors per session. Empty arrays r
 
 ## M3 Nightly review
 
-Room v3 rebuilds v1/v2 with explicit indices and stable sequence numbers. Notes default empty. Excluded and expired flags default false. Group by session and episode start. Sum the union of included hits in start order, assigning overlaps to the earlier interval. Longest span includes internal misses. Divide by delivered frames capped at elapsed time, including detector skips. Zero coverage or legacy analysis gives no percentage. Show offsets in the original zone. A missing clip leaves the episode intact.
+Room v3 rebuilds v1/v2 with explicit indices and stable sequence numbers. Notes default empty. Excluded and expired flags default false. Group by session and episode start. Sum the union of included hits in start order, assigning overlaps to the earlier interval. Longest span includes internal misses. Divide by delivered frames capped at elapsed time, including detector skips. Zero coverage or legacy analysis gives no percentage. Keep the original zone for display. The journal shows offsets for repeated hours, offset changes and precise start times. Display rounding does not change the stored counts or document fields. A missing clip leaves the episode intact.
 
 ## M2 storage
 

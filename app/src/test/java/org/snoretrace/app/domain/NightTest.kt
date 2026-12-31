@@ -12,26 +12,25 @@ class NightTest {
 
     @Test fun correctionsAndCoverage() {
         assertEquals(12000L, session.gapMs)
-        assertEquals("2.40 s", seconds(night.detected))
-        assertEquals("1.44 s", seconds(night.longest!!))
-        assertEquals("5.00%", night.percent.percentage())
+        assertEquals(38400L, night.detected)
+        assertEquals(23040L, night.longest!!)
+        assertEquals(5.0, night.percent!!, 0.0)
         val flagged = night.copy(episodes = listOf(a, b.copy(excluded = true)))
-        assertEquals("2.00%", flagged.percent.percentage())
+        assertEquals(2.0, flagged.percent!!, 0.0)
         val empty = flagged.copy(episodes = flagged.episodes.map { it.copy(excluded = true) })
-        assertEquals("0.00%", empty.percent.percentage())
+        assertEquals(0.0, empty.percent!!, 0.0)
         assertNull(empty.longest)
         assertEquals(night, empty.copy(episodes = empty.episodes.map { it.copy(excluded = false) }))
         assertNull(night.copy(session = session.copy(frames = 0)).percent)
         assertNull(night.copy(detector = null).percent)
-        assertEquals("3.46%", 3.456.percentage())
     }
 
     @Test fun overlapAndEpisodeMiss() {
         val first = Detection(0, HOP.toLong(), 0, Intensity.Light)
         val hits = listOf(first, first.copy(start = 4), first.copy(start = HOP * 2L, end = HOP * 3L))
         val n = night.copy(episodes = listOf(Episode(hits)))
-        assertEquals("0.96 s", seconds(n.detected))
-        assertEquals("1.44 s", seconds(n.longest!!))
+        assertEquals(15360L, n.detected)
+        assertEquals(23040L, n.longest!!)
     }
 
     @Test fun recordedZoneAndMidnight() {

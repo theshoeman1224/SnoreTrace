@@ -10,24 +10,19 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.runtime.LaunchedEffect
-import org.snoretrace.app.domain.Entry
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,16 +34,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.snoretrace.app.domain.DEFAULT_MINUTES
 import org.snoretrace.app.domain.EndReason
-import org.snoretrace.app.domain.Session
+import org.snoretrace.app.domain.Entry
 import org.snoretrace.app.domain.SAMPLE_RATE_HZ
+import org.snoretrace.app.domain.Session
 import org.snoretrace.app.domain.SessionState
 import org.snoretrace.app.domain.durationMinutes
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 fun Tonight(app: SnoreTrace, status: RecorderStatus, review: (String) -> Unit) {
@@ -61,21 +56,24 @@ fun Tonight(app: SnoreTrace, status: RecorderStatus, review: (String) -> Unit) {
             return
         }
         if (status.error == R.string.storage_error) {
-            Text(stringResource(R.string.storage_error), color = MaterialTheme.colorScheme.error)
+            JournalWarning(stringResource(R.string.storage_error))
             Button(onClick = app::restore) { Text(stringResource(R.string.retry)) }
             return
         }
         val session = status.session
+        var exact by rememberSaveable(session?.id) { mutableStateOf(false) }
         if (session == null) {
             Moonrise()
             Text("Ready for tonight?", style = MaterialTheme.typography.headlineMedium)
-        } else Progress(session)
+        } else Progress(session, exact) { exact = !exact }
         status.report?.let { report ->
-            Text(stringResource(R.string.detections, report.episodes, report.clips, report.bytes))
-            if (report.clips < report.episodes) Text(stringResource(R.string.missing_clip))
-            if (report.incomplete) Text(stringResource(R.string.incomplete))
-            else Text(stringResource(R.string.detection_timing,
-                preciseClock(report.droppedFrames * 1000 / SAMPLE_RATE_HZ), report.maxLatencyMs))
+            Caption(stringResource(R.string.detections, report.episodes, report.clips,
+                if (exact) "${report.bytes} B" else storageLabel(report.bytes)))
+            if (report.clips < report.episodes) Caption(stringResource(R.string.missing_clip))
+            if (report.incomplete) JournalWarning(stringResource(R.string.incomplete))
+            else Caption(stringResource(R.string.detection_timing,
+                if (exact) preciseClock(report.droppedFrames * 1000 / SAMPLE_RATE_HZ) else audioLabel(report.droppedFrames),
+                report.maxLatencyMs))
         }
         if (status.active && session != null) {
             Button(
@@ -85,7 +83,7 @@ fun Tonight(app: SnoreTrace, status: RecorderStatus, review: (String) -> Unit) {
             ) {
                 Text(stringResource(if (status.stopping) R.string.stopping else R.string.stop))
             }
-            Text(stringResource(R.string.auto_stop, durationLabel(session.limitMinutes)))
+            Text(stringResource(R.string.auto_stop, limitLabel(session.limitMinutes)))
         } else {
             if (session != null) {
                 OutlinedButton(onClick = { review(session.id) }) { Text("Review recording") }
@@ -113,7 +111,6 @@ private fun StartControls(app: SnoreTrace, initialMinutes: Int, error: Int?) {
         if (editing) EditEntry(entry ?: initial, { editing = false }) { entry = it }
     }
     var minutes by rememberSaveable { mutableIntStateOf(initialMinutes) }
-    var expanded by remember { mutableStateOf(false) }
     var denied by remember { mutableStateOf(false) }
     // Never restore an outstanding Start request from saved UI state.
     var requesting by remember { mutableStateOf(false) }
@@ -131,18 +128,8 @@ private fun StartControls(app: SnoreTrace, initialMinutes: Int, error: Int?) {
         }
     }
 
-    Column {
-        OutlinedButton(onClick = { expanded = true }) {
-            Text(stringResource(R.string.auto_stop, durationLabel(minutes)))
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            durationMinutes.forEach { choice ->
-                DropdownMenuItem(
-                    text = { Text(durationLabel(choice)) },
-                    onClick = { minutes = choice; expanded = false },
-                )
-            }
-        }
+    Choice(stringResource(R.string.auto_stop, limitLabel(minutes)), durationMinutes, { limitLabel(it) }) {
+        minutes = it
     }
     Button(
         onClick = {
@@ -156,18 +143,18 @@ private fun StartControls(app: SnoreTrace, initialMinutes: Int, error: Int?) {
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) { Text(stringResource(R.string.start)) }
     if (denied || error != null) {
-        Text(stringResource(error ?: R.string.permission_error), color = MaterialTheme.colorScheme.error)
+        JournalWarning(stringResource(error ?: R.string.permission_error))
         TextButton(onClick = {
             val uri = "package:${app.packageName}".toUri()
             context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri))
         }) { Text(stringResource(R.string.settings_link)) }
     } else if (!permitted()) {
-        Text(stringResource(R.string.permissions))
+        Caption(stringResource(R.string.permissions))
     }
 }
 
 @Composable
-fun Progress(session: Session) {
+fun Progress(session: Session, exact: Boolean, toggle: () -> Unit) {
     val title = when (session.reason) {
         EndReason.Manual -> R.string.manual
         EndReason.Limit -> R.string.limit
@@ -178,26 +165,28 @@ fun Progress(session: Session) {
         EndReason.Detection -> R.string.detection_error
         null -> if (session.state == SessionState.Starting) R.string.starting else R.string.recording
     }
-    val start = remember(session.id) {
-        val time = Instant.ofEpochMilli(session.startEpochMs).atZone(ZoneId.of(session.zone))
-        time.format(DateTimeFormatter.ofPattern("MMM d, HH:mm z"))
-    }
+    val start = journalClock().start(session, exact)
+    fun duration(ms: Long) = if (exact) preciseClock(ms) else elapsedLabel(ms)
+    val issue = session.state == SessionState.Interrupted || session.state == SessionState.Failed
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-            Text(clock(session.elapsedMs), style = MaterialTheme.typography.displaySmall)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (issue) JournalWarning(stringResource(title))
+            else Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+            Text(if (session.active) clock(session.elapsedMs) else duration(session.elapsedMs),
+                style = if (exact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displaySmall)
             Text("Recorded time", style = MaterialTheme.typography.labelLarge)
-            Text(stringResource(R.string.started, start))
-            Text(stringResource(R.string.coverage, preciseClock(session.coveredMs), preciseClock(session.gapMs)))
+            Caption(stringResource(R.string.started, start))
+            Caption(stringResource(R.string.coverage, duration(session.coveredMs), duration(session.gapMs)))
+            if (!session.active) TextButton(onClick = toggle) {
+                Text(if (exact) "Show rounded values" else "Show exact values")
+            }
         }
     }
 }
 
-@Composable
-private fun durationLabel(minutes: Int) = if (minutes < 60) stringResource(R.string.minutes, minutes)
-    else stringResource(R.string.hours, minutes / 60)
+private fun limitLabel(minutes: Int) = elapsedLabel(minutes * 60_000L)
 
-fun preciseClock(ms: Long) = clock(ms) + String.format(Locale.ROOT, ".%03d", ms % 1000)
+private fun preciseClock(ms: Long) = clock(ms) + String.format(Locale.ROOT, ".%03d", ms % 1000)
 
 private fun clock(ms: Long): String {
     val seconds = ms / 1000

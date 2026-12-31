@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Simplify durations, percentages, counts, storage sizes and recorded-zone timestamps. Add optional exact timing readouts, a smaller header, clearer dropdowns and tabs that wrap when space is tight.
 - Handle failed cleanup of incomplete clips during encoding and database rollback. Keep the detection when only audio saving fails.
 - Simplify AAC encoding, recovery, checkpoint handling, document headers and Compose screens. Add regression coverage for storage failures, private text, factor edits and expired playback. Database and document formats are unchanged.
 

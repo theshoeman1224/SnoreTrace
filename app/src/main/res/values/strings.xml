@@ -5,7 +5,7 @@
     <string name="trends">Trends</string>
     <string name="settings">Settings</string>
     <string name="tonight_hint">Detection runs offline. Get permission from everyone nearby. Short clips may include speech.</string>
-    <string name="detections">Suspected snoring episodes %1$d · Clips %2$d · Bytes saved %3$d</string>
+    <string name="detections">Suspected snoring episodes %1$d · Clips %2$d · Saved %3$s</string>
     <string name="detection_timing">Skipped by detector %1$s · Peak processing delay %2$d ms</string>
     <string name="missing_clip">Some clips are unavailable.</string>
     <string name="incomplete">Detection incomplete. Only saved results are shown.</string>
@@ -32,8 +32,6 @@
     <string name="notification_lost">Interrupted · Notification unavailable</string>
     <string name="failed">Failed · Check microphone access or try again later</string>
     <string name="auto_stop">Stop after %1$s</string>
-    <string name="minutes">%1$d min</string>
-    <string name="hours">%1$d hr</string>
     <string name="started">Started %1$s</string>
     <string name="coverage">Sample coverage %1$s\nEstimated gap %2$s</string>
 </resources>
