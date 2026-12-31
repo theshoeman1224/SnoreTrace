@@ -1,5 +1,9 @@
 # SnoreTrace test plan
 
+## SonarQube follow-up
+
+1. Run `bash scripts/test-prepare-fixtures.sh` with its valid and truncated fixture cases. PrivacyTest exercises absent, removable and blocked uncommitted files, including the warning and a successful maintenance retry.
+
 ## M6 Release candidate
 
 E10 · Repeat the [local gate](TEST_RESULTS.md#m3-verification) and [release commands](RELEASE.md). Run both with populated and fresh disposable installations. Check setup and Tonight visually, verify theme selection through recreation and repeat at large system font scale. The [hardware checklist](SAMSUNG_RC.md) supersedes all historical build numbers and pending hardware procedures below.

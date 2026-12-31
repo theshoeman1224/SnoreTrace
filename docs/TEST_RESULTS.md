@@ -1,3 +1,18 @@
+# SonarQube follow-up
+
+Local verification uses JDK 21 and the disposable API 37 Pixel_9_Pro on emulator-5582 in airplane mode with host audio disabled. Commands for each phase follow. The connected suite includes the local model fixtures. Physical Samsung checks are NOT RUN. Hosted checks are tracked separately on each pull request.
+
+```bash
+bash scripts/test-prepare-fixtures.sh
+bash scripts/test-emulator.sh
+./gradlew --offline :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
+bash scripts/check-privacy.sh
+bash scripts/check-privacy.sh app/build/outputs/apk/release/app-release-unsigned.apk
+ANDROID_SERIAL=emulator-5582 ./gradlew --offline :app:connectedDebugAndroidTest
+```
+
+1. Cleanup and fixture validation (S899, S7688) · PASS locally. 31 JVM and 19 connected tests, zero skips. Both APK privacy checks, builds and scripts passed. Lint reported zero errors and two version notices.
+
 # Fixture download security check
 
 2026-12-31 · [SonarQube shell:S6506](https://sonarcloud.io/project/issues?id=theshoeman1224_SnoreTrace&open=AaLKRd9pkNxXfLZ8TGCQ) · PASS locally. Hosted CI, SonarQube rescan and physical tests NOT RUN for this change.

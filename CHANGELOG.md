@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Handle failed cleanup of incomplete clips during encoding and database rollback. Keep the detection when only audio saving fails.
+
 ## M6 · 0.7.0-rc1 · Release candidate
 
 System, light and dark themes, larger text support, revised onboarding and timeline labels. The [release guide](docs/RELEASE.md) covers unsigned builds, checks, attribution and personal signing.
