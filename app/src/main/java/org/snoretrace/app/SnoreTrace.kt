@@ -5,19 +5,25 @@ import android.app.Application
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.SystemClock
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.snoretrace.app.domain.Analysis
+import org.snoretrace.app.domain.AnalysisResult
 import org.snoretrace.app.domain.EndReason
 import org.snoretrace.app.domain.Recording
 import org.snoretrace.app.domain.Session
 import org.snoretrace.app.domain.recover
 import org.snoretrace.app.recording.AndroidMicrophone
+import org.snoretrace.app.recording.DetectionReport
 import org.snoretrace.app.recording.RecordingService
 import org.snoretrace.app.recording.SessionDatabase
+import org.snoretrace.app.recording.YamNet
 import java.util.concurrent.atomic.AtomicReference
 
 data class RecorderStatus(
@@ -25,6 +31,7 @@ data class RecorderStatus(
     val loading: Boolean = false,
     val stopping: Boolean = false,
     val error: Int? = null,
+    val report: DetectionReport? = null,
 ) {
     val active get() = error == null && session?.active == true
 }
@@ -49,7 +56,9 @@ class SnoreTrace : Application() {
         scope.launch {
             mutable.value = withContext(Dispatchers.IO) {
                 try {
-                    RecorderStatus(store.recover())
+                    val session = store.recover()
+                    store.reconcileClips()
+                    RecorderStatus(session, report = session?.let { store.report(it.id) })
                 } catch (_: Exception) {
                     RecorderStatus(error = R.string.storage_error)
                 }
@@ -100,21 +109,52 @@ class SnoreTrace : Application() {
     fun record(session: Session, onReleased: () -> Unit) {
         val requested = checkNotNull(end)
         scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                Recording(
-                    store, { AndroidMicrophone(this@SnoreTrace, session.limitMs) },
-                    SystemClock::elapsedRealtime,
-                ).run(session, requested::get) { progress ->
-                    scope.launch {
-                        if (end === requested) mutable.value = status.value.copy(session = progress)
+            val result = try {
+                withContext(Dispatchers.IO) {
+                    val analysis = Analysis(SystemClock::elapsedRealtime)
+                    val worker = async { analyze(analysis, requested) }
+                    val capture = try {
+                        Recording(
+                            store, { AndroidMicrophone(this@SnoreTrace, session.limitMs) },
+                            SystemClock::elapsedRealtime, analysis = analysis,
+                        ).run(session, requested::get) { progress ->
+                            scope.launch {
+                                if (end === requested) mutable.value = status.value.copy(session = progress)
+                            }
+                        }
+                    } finally {
+                        analysis.close()
+                    }
+                    val stats = worker.await()
+                    if (capture.storageFailed) RecorderStatus(error = R.string.storage_error)
+                    else {
+                        store.finishAnalysis(session.id, stats)
+                        RecorderStatus(capture.session, report = store.report(session.id))
                     }
                 }
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                RecorderStatus(error = R.string.storage_error)
+            } finally {
+                onReleased()
+                end = null
             }
-            onReleased()
-            end = null
-            mutable.value = RecorderStatus(
-                result.session, error = if (result.storageFailed) R.string.storage_error else null
-            )
+            mutable.value = result
         }
+    }
+
+    private suspend fun analyze(analysis: Analysis, requested: AtomicReference<EndReason?>): AnalysisResult {
+        try {
+            YamNet(this).use { return analysis.consume(it::score, store::saveDetection) }
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (_: LinkageError) {
+            // An unsupported native runtime must not leave the microphone running.
+        } catch (_: Exception) {
+            // Model or metadata failure. A clip-only failure is handled by Clips.
+        }
+        requested.compareAndSet(null, EndReason.Detection)
+        return AnalysisResult(0, 0, failed = true)
     }
 }

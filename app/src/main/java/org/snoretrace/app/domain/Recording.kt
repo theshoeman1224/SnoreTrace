@@ -15,6 +15,7 @@ enum class EndReason(val outcome: SessionState) {
     Permission(SessionState.Interrupted),
     Notification(SessionState.Interrupted),
     Microphone(SessionState.Failed),
+    Detection(SessionState.Failed),
 }
 
 data class Session(
@@ -65,13 +66,14 @@ interface Microphone : AutoCloseable {
 
 data class CaptureResult(val session: Session?, val storageFailed: Boolean = false)
 
-/** Single writer. A failed write leaves the prior checkpoint as our only durable evidence. */
+/** Owns session transitions. Detection may also advance durable progress during capture. */
 class Recording(
     private val store: SessionStore,
     private val microphone: () -> Microphone,
     private val elapsedRealtime: () -> Long,
     private val pause: (Long) -> Unit = Thread::sleep,
     private val wallTime: () -> Long = System::currentTimeMillis,
+    private val analysis: Analysis? = null,
 ) {
     fun run(
         initial: Session,
@@ -83,6 +85,7 @@ class Recording(
         var frames = 0L
         var confirmed: Session? = null
         var storageFailed = false
+        var finished: Session? = null
 
         fun checkpoint(): Boolean {
             try {
@@ -108,6 +111,7 @@ class Recording(
             var lastData = current.elapsedMs
             var nextUpdate = 0L
             var nextSave = 10_000L
+            var gapFrames = 0L
             while (true) {
                 stopReason()?.let { return it }
                 val now = elapsed()
@@ -122,13 +126,20 @@ class Recording(
                     if (!checkpoint()) return null
                     nextSave = now + 10_000
                 }
+                // A storage or platform call may have outlasted a stop request or deadline.
+                stopReason()?.let { return it }
                 val count = input.read(samples)
                 if (count !in 0..samples.size) return EndReason.Microphone
                 if (count == 0) {
                     if (now - lastData >= 5000) return EndReason.Microphone
+                    // Measure shortfall only once the native buffer has drained.
+                    val missing = now * SAMPLE_RATE_HZ / 1000 - frames
+                    if (missing - gapFrames > SAMPLE_RATE_HZ / 4) gapFrames = missing
                     pause(minOf(80, initial.limitMs - now).coerceAtLeast(1))
                 } else {
+                    val offset = frames + gapFrames
                     frames += count
+                    analysis?.offer(snapshot(elapsed()), offset, samples, count)
                     lastData = now
                 }
             }
@@ -136,14 +147,20 @@ class Recording(
 
         if (!checkpoint()) return CaptureResult(null, storageFailed = true)
         val reason = try {
-            stopReason() ?: microphone().use(::capture)
+            stopReason() ?: microphone().use { input ->
+                try {
+                    capture(input)
+                } finally {
+                    finished = snapshot(elapsed())
+                }
+            }
         } catch (_: SecurityException) {
             EndReason.Permission
         } catch (_: Exception) {
             EndReason.Microphone
         }
         if (!storageFailed && reason != null) {
-            current = snapshot(elapsed()).end(reason)
+            current = (finished ?: snapshot(elapsed())).end(reason)
             checkpoint()
         }
         return CaptureResult(confirmed, storageFailed)

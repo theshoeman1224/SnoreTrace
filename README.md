@@ -4,7 +4,9 @@
 
 An offline Android snoring journal in early development. Intended for personal reflection only. It cannot diagnose sleep conditions.
 
-**M1 · 0.2.0 debug** tests microphone recording and recovery. Samsung screen-off and overnight verification is [still required](docs/TEST_PLAN.md#samsung-checklist). There is no snoring detection, audio playback or sleep measurement. History, Trends and Settings remain placeholders.
+**M2 · 0.3.0 debug** detects suspected snoring offline and saves short private clips. Josh confirmed the M1 Samsung checks. [M2 hardware verification](docs/TEST_PLAN.md#samsung-m2) is still required with inference enabled. Playback controls, nightly review and retention settings are future work. History, Trends and Settings remain placeholders.
+
+**Before recording**, get permission from everyone nearby. False positives and short context can include speech. Clips and statistics remain until you clear app storage or uninstall, which deletes everything. There is no in-app deletion, automatic expiry or storage warning yet. Check free space before long runs.
 
 ## Try a recording
 
@@ -12,8 +14,9 @@ An offline Android snoring journal in early development. Intended for personal r
 2. Tap **Start recording** and allow microphone and notifications. The app requires visible recording controls. If blocked, enable both permissions and the Recording controls channel in app settings, then tap Start again.
 3. Leave the app or lock the screen. Use **Stop recording** on Tonight or in the notification, or wait for the selected limit. Dismissing or blocking the notification can interrupt capture.
 4. Check the latest attempt’s outcome, elapsed recording time, sample coverage and estimated gap. After process loss or reboot, reopen the app to see saved progress. Recording never restarts automatically.
+5. After stopping, Tonight shows suspected episodes, clips saved, bytes, detector skips and processing delay for the latest M2 attempt. Missing clips and incomplete analysis are flagged. Sample coverage counts delivered frames, including silence. The app cannot measure time asleep.
 
-Samples are counted in memory and discarded. Only timing, identifiers, sample counts and status are stored privately. The app checkpoints about every ten seconds. A crash can lose unsaved progress. Coverage counts delivered samples and cannot confirm audible sound. There is no automatic cleanup in this build. Clearing app storage or uninstalling removes these records. System backup is disabled. No login, network permission, telemetry or audio files.
+The [fixed detector](docs/DETECTION.md) keeps one example per episode (up to 4.335 seconds of source audio). Other audio stays transient. The app checkpoints about every ten seconds and on detections. Crashes can lose pending work. System backup is disabled. No login, network permission, telemetry, audio export or whole-night file.
 
 ## Run on Ubuntu Desktop
 
@@ -43,11 +46,11 @@ Use the wrapper. First-time dependency downloads require connectivity. Once cach
 
 ## Verification
 
-GitHub Actions runs the build, JVM tests, lint and packaged privacy check on pushes and pull requests. Run the connected tests below for UI or Android platform changes. The [test plan](docs/TEST_PLAN.md#temporary-local-verification) covers clean milestone builds and emulator checks. [M1 results](docs/TEST_RESULTS.md#m1-verification) include the hosted checks and outstanding Samsung tests.
+GitHub Actions runs the build, JVM tests, lint and packaged privacy check on pushes and pull requests. See the [test plan](docs/TEST_PLAN.md#m2-checks) and [M2 results](docs/TEST_RESULTS.md#m2-verification). The full local suite needs `bash scripts/prepare-fixtures.sh` before connected tests. This downloads licensed samples for noncommercial testing only and requires curl and FFmpeg with Flite. Without them the labeled case skips. The bundled model works offline.
 
 ## Install and test
 
-For the physical phone, follow the [Samsung M1 test guide](docs/SAMSUNG_M1_TEST.md) from USB setup through overnight recording and reporting. It includes a results sheet.
+For the physical phone, follow the [Samsung M2 checklist](docs/TEST_PLAN.md#samsung-m2). Install only the app APK.
 
 Use a disposable emulator for the connected suite. It grants permissions, starts the microphone briefly and can uninstall the debug app. The desktop launcher disables host audio. Only API 37 has been exercised. API 26 is the configured minimum.
 
@@ -58,6 +61,6 @@ adb shell am start -W -n org.snoretrace.app/.MainActivity
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-Reinstall after connected tests if needed. For the Samsung checks use only the install and launch commands with the intended device selected. Expect Tonight without permission prompts until Start. Follow the [device checklist](docs/TEST_PLAN.md#samsung-checklist).
+Reinstall after connected tests if needed. Expect Tonight without permission prompts until Start. See [model, runtime and fixture credits](docs/DETECTION.md).
 
 See the [roadmap](ROADMAP.md), [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [test plan](docs/TEST_PLAN.md), [results](docs/TEST_RESULTS.md) and [changelog](CHANGELOG.md). Project code uses [Apache 2.0](LICENSE).

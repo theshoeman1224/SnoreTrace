@@ -15,7 +15,48 @@ The temporary runner policy ended on 2026-12-30 after [M1 push and PR checks pas
 
 Only M0 CI1 has an approved exception for runner unavailability. Record a queued job as pending and an unavailable run as blocked. Investigate any build or test failure, including a failure reported after a merge. Local tests cannot establish hosted success. Samsung screen-off and overnight checks remain required starting at M1.
 
+## M2 checks
+
+Repeat B1, U1–U2, E1–E3 and CI1. Use the M2 privacy expectations below in place of the M1 prohibition on stored audio.
+
+| Check | Expected |
+|---|---|
+| U3 | JVM DetectionTest checks overlap, episode boundaries, amplitude, invalid scores, discontinuities, input ownership, saturation and continuous positives. RecordingTest also covers stops during writes and slow release. |
+| P2 | Run `bash scripts/check-privacy.sh`. Check permission allowlist, backup flags, model checksum, licence files and absence of packaged audio. Review both extraction lists and ensure no raw audio logs, export or full-session file. |
+| E5 | Connected tests exercise actual offline YAMNet, silence, optional labeled cases, v1 migration, private AAC encoding and muted playback, duplicate rollback, unwritable directory, orphan and missing file recovery. |
+
+Use a disposable emulator as described in the README. Prepare fixtures only for [noncommercial local tests](DETECTION.md#development-fixtures-only). Install curl, unzip and FFmpeg with the Flite filter. Downloads happen on the host. The emulator can stay in airplane mode.
+
+```bash
+bash scripts/prepare-fixtures.sh
+adb -s emulator-5580 shell cmd connectivity airplane-mode enable
+ANDROID_SERIAL=emulator-5580 ./gradlew --offline :app:connectedDebugAndroidTest
+grep -rho 'FIXTURE .*' app/build/outputs/androidTest-results/connected
+```
+
+Check XML for skips. Without prepared assets, only the labeled test skips. Count a case as positive if at least one interval was accepted. Positives are snore1–4 and mixed. Report misses and false alarms including the exploratory mixed case. Do not draw general accuracy conclusions.
+
+## Samsung M2
+
+**D5 and D6 require fresh hardware evidence with inference enabled.** Use the USB setup in [steps 1–2](SAMSUNG_M1_TEST.md#1-prepare-the-galaxy). The M1 privacy description no longer applies. On the trusted desktop run the following with one Samsung attached.
+
+```bash
+adb -d install -r app/build/outputs/apk/debug/app-debug.apk
+adb -d shell am start -W -n org.snoretrace.app/.MainActivity
+adb -d shell dumpsys package org.snoretrace.app | grep versionName
+```
+
+Expect 0.3.0. Keep normal battery settings. Everyone nearby must agree to recording. Private examples may contain speech. No in-app deletion yet. Skip connected tests on this phone.
+
+1. **D5 · Airplane mode.** Disable Wi-Fi and cellular data, select 1 min on Tonight and start. With ordinary fan noise only, expect no repeated detections. Repeat separately with a known snoring example near the microphone. For example, after preparing fixtures, play `ffplay -nodisp -autoexit -f s16le -ar 16000 -ch_layout mono -i app/build/test-fixtures/sounds/snore2.pcm` on the desktop at conversational volume a few times, spaced apart. Expect suspected episodes and saved clips on the positive run. Verify timer, notification, microphone indicator and release at stop.
+2. **D6 · Overnight.** Check free space and battery, choose 8 hr, charge and lock for ≥8 hours. Allow automatic stop. Note ordinary background noise, heat, battery, interruptions and storage change. Compare process memory early and late using `adb -d shell dumpsys meminfo org.snoretrace.app | grep 'TOTAL PSS'` on a trusted desktop with USB charging and Stay awake off. Keep the screen locked. Report any missing readings.
+3. **Before the next Start**, note model, Android/One UI, test ID, app version, limit, power, battery before/after, heat, memory readings, elapsed/coverage/gap, suspected episodes, clips and bytes, skipped duration, peak delay, stop reason and any warnings. Reopen and check the same result with recording off. Restore connectivity and debugging settings. Send only these observations.
+
+Investigate crashes, early stop, incomplete analysis, missing audio, unexplained gaps or growing backlog. Confirm known snores are captured and noise does not routinely generate clips. Ask Josh about a small consented sample only if the available fixtures prove inadequate. No personal audio or raw logs are required.
+
 ## M1 checks
+
+Historical checks for 0.2.0.
 
 Repeat B1, U1, E3 script tests and CI1 below. E1 now expects Tonight with a time limit and Start, without any launch prompt. Use these additional procedures in place of the M0-only assumptions.
 

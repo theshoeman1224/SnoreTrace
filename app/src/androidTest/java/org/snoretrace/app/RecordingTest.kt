@@ -49,6 +49,9 @@ class RecordingTest {
                 application.status.value.session?.reason == EndReason.Manual && notification() == null
             }
             compose.onNodeWithText("Stopped manually").performScrollTo().assertIsDisplayed()
+            val report = application.status.value.report!!
+            assertFalse(report.incomplete)
+            assertEquals(0L, report.droppedFrames)
         }
 
         try {

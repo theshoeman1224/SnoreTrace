@@ -2,6 +2,17 @@
 
 [ROADMAP.md](../ROADMAP.md) defines the product scope and acceptance gates. M1 supersedes the M0 restrictions on recording and local session persistence in F2 and F4.
 
+## M2 offline detection
+
+M2 supersedes the transient-only audio rule in M1 R3 for bounded examples from accepted episodes. R1, R2, R4 and R5 still apply. See [fixed rules](DETECTION.md) and [verification](TEST_PLAN.md#m2-checks).
+
+| ID | Acceptance | Checks |
+|---|---|---|
+| R6 | Pinned, licensed model and labels. Offline inference at 16 kHz. Report positive, negative and mixed fixture outcomes. | P2, E5, D5 |
+| R7 | Bounded asynchronous processing, visible drop counts, no cross-gap windows, no duplicate overlap time. Version decisions and use relative PCM amplitude. | U3, E5, D6 |
+| R8 | Persist only bounded suspected examples privately with independent interval metadata. Preserve detections on clip failure. Exclude audio from backup, logs and export. | U3, P2, E5 |
+| R9 | Demonstrate useful real microphone detection in airplane mode and overnight without routine noise flooding storage. Record power, latency, memory, coverage and bytes. | D5, D6 |
+
 ## M1 recording feasibility
 
 | ID | Acceptance | Checks |
@@ -12,7 +23,7 @@
 | R4 | Save session progress atomically. Preserve earlier attempts, distinguish stop, failure and interruption. Recover only durable progress without starting the microphone. Report storage errors. | U2, E2, E4, D4 |
 | R5 | Release microphone, service and wake lock on stop or error. Verify 15–30 minutes screen off, at least 8 hours charging and a shorter unplugged test on Samsung. Record power, heat and gap observations. | U2, E4, D1–D4 |
 
-See [test procedures](TEST_PLAN.md#m1-checks) and [open gates](TEST_RESULTS.md#m1-verification). Detection, nightly review, trends and retention controls remain future work. The Samsung versions are user-reported until verified on hardware.
+See [test procedures](TEST_PLAN.md#m1-checks) and [M1 acceptance](TEST_RESULTS.md#m1-verification). Nightly review, trends and retention controls remain future work.
 
 ## M0 foundation
 

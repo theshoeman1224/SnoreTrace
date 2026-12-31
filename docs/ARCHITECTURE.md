@@ -1,16 +1,30 @@
 # Architecture
 
-One application module, namespace and application ID `org.snoretrace.app`. MainActivity hosts a Material 3 scaffold. Four peer tabs share one saveable selection. Tonight observes recording status. No network client or model.
+One application module, namespace and application ID `org.snoretrace.app`. MainActivity hosts a Material 3 scaffold. Four peer tabs share one saveable selection. Tonight observes recording status and the latest detector report. All inference is local.
 
 ## Build decisions
 
 - Follow [Android 17 setup](https://developer.android.com/about/versions/17/setup-sdk) for compile and target API 37. Minimum 26 is a provisional floor for native time and notification channel APIs. No older-device compatibility claim.
 - [AGP 9.1.1](https://developer.android.com/build/releases/agp-9-1-0-release-notes) supports 37.0 with Gradle 9.3.1 and Build Tools 36.0.0. The wrapper pins the distribution SHA-256. Run with JDK 21 and compile to JVM 17. Use AGP's [built-in Kotlin](https://developer.android.com/build/migrate-to-built-in-kotlin) and [matching Compose compiler](https://developer.android.com/develop/ui/compose/setup-compose-dependencies-and-compiler) 2.2.10.
 - The [catalog](../gradle/libs.versions.toml) pins [Activity](https://developer.android.com/jetpack/androidx/releases/activity) and aligns UI and test libraries through the [Compose BOM](https://developer.android.com/develop/ui/compose/bom). Retain the tested set together. Pin [Espresso](https://developer.android.com/jetpack/androidx/releases/test) explicitly for API 37 input handling.
-- Use Apache 2.0 for original project code. Preserve upstream licenses for the wrapper and libraries. Review notices before distribution. No model artifact selected or distributed.
+- Use Apache 2.0 for original project code. Preserve upstream licenses for the wrapper and libraries. See [model and runtime provenance](DETECTION.md).
 - Disable backup and supply [extraction rules](https://developer.android.com/identity/data/autobackup) for Android 12+ cloud and device transfers. Recheck on hardware before storing sensitive data.
 
-## M1 recording path
+## M2 detection
+
+```text
+AudioRecord → transient PCM → trySend → 32-block channel → Detector ↔ YAMNet
+     │                                          accepted interval │
+     └──── session checkpoints → SQLite ← metadata + optional AAC example
+```
+
+The M1 capture loop below still owns microphone access and session state. [Analysis](../app/src/main/java/org/snoretrace/app/domain/Analysis.kt) receives owned copies of up to 3,200 mono frames. A full channel drops the incoming block, counts skipped frames and leaves the reader free to continue. Up to 204,800 PCM bytes can wait in the channel. The consumer holds a rolling window and one bounded clip buffer. It never accumulates a night in memory.
+
+The consumer runs as a child coroutine on Dispatchers.IO with one [LiteRT interpreter](DETECTION.md). It scores full windows in order, invokes the [pure detector](../app/src/main/java/org/snoretrace/app/domain/Detection.kt) and serially encodes accepted examples. Stop is checked again after potentially slow saves. The loop snapshots time before releasing the mic and wake lock. It then closes the channel, drains queued work and publishes a final report before removing foreground state. A failure to load or run the model or save event metadata requests stop and leaves analysis incomplete. An unavailable encoder or failed file write permits metadata alone.
+
+Each event transaction can advance the durable checkpoint but cannot rewind progress or change a terminal state. [MediaCodec](https://developer.android.com/reference/android/media/MediaCodec) and [MediaMuxer](https://developer.android.com/reference/android/media/MediaMuxer) produce mono AAC-LC at 16 kHz, target 32 kb/s, in M4A under `noBackupFilesDir/clips`. A five-second loop deadline limits polling. Platform calls or slow storage can still delay work. Startup reconciles files before another start. See [consistency and units](DATA_MODEL.md#m2-storage).
+
+## M1 recording path (baseline before detection)
 
 ```text
 Tonight → permission result → SnoreTrace.start → RecordingService

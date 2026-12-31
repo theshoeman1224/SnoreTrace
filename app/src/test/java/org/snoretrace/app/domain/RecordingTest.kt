@@ -9,10 +9,13 @@ class RecordingTest {
     private val origin = now
     private val saved = mutableListOf<Session>()
     private var failWrite = -1
+    private var onSave: (Session) -> Unit = {}
+    private var closeDelay = 0L
     private val store = object : SessionStore {
         override fun latest() = saved.lastOrNull()
         override fun save(session: Session) {
             if (saved.size == failWrite) throw IOException("full")
+            onSave(session)
             saved += session
         }
     }
@@ -39,7 +42,10 @@ class RecordingTest {
             ready = !ready
             return if (ready) 0 else readFrames()
         }
-        override fun close() { releases++ }
+        override fun close() {
+            releases++
+            now += closeDelay
+        }
     }
     private val session = Session(1, startEpochMs = 123L, zone = "UTC")
 
@@ -132,6 +138,26 @@ class RecordingTest {
         assertEquals(SessionState.Interrupted, last.state)
         assertEquals(EndReason.Permission, last.reason)
         assertEquals(2, releases)
+    }
+
+    @Test fun stopDuringPeriodicCheckpointPreventsAnotherRead() {
+        var request: EndReason? = null
+        onSave = {
+            if (it.active && it.elapsedMs == 10_000L) request = EndReason.Manual
+        }
+        val last = runCapture { request }.session!!
+        assertEquals(EndReason.Manual, last.reason)
+        assertEquals(160_000L, last.frames)
+        assertEquals(1, releases)
+    }
+
+    @Test fun deadlineDuringSaveAndSlowCleanupDoNotAddSamplesOrCleanupTime() {
+        onSave = { if (it.active && it.elapsedMs == 50_000L) now += 10_000 }
+        closeDelay = 3000
+        val last = runCapture().session!!
+        assertEquals(EndReason.Limit, last.reason)
+        assertEquals(60_000L, last.elapsedMs)
+        assertEquals(800_000L, last.frames)
     }
 
     @Test fun invalidLimitRejected() {

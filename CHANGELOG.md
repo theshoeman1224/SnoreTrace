@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — M2 (0.3.0 debug)
+
+- Added offline YAMNet detection and one short, app-private AAC example per suspected episode. Clips can contain speech. There is no playback UI or automatic cleanup yet.
+- Tonight shows the latest episode and clip counts, storage used, detector skips, peak delay and incomplete results. Upgrading keeps existing recording metadata.
+- Recheck Stop and deadlines after checkpoint writes. Exclude microphone cleanup time from elapsed time and gaps.
+- Samsung checks passed for M1. The M2 real-microphone, background noise and overnight checks are outstanding.
+
 ## Unreleased — M1 (0.2.0 debug)
 
 - Added immediate microphone recording from Tonight, configurable automatic stop and a recording notification with a stop action.
